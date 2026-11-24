@@ -19,7 +19,7 @@
 	"vars": {
 		// Production deploys must also define POLICY_AUD and TEAM_DOMAIN.
 		// TEAM_DOMAIN may be the base Access URL or the full /cdn-cgi/access/certs URL.
-		// The worker now fails closed outside local development if Access is not configured.
+		// The Worker fails closed outside local development if Access is not configured.
 		"DOMAINS": "zenithpayments.support,mail.zenithpayments.support",
 		// All inbound mail (including catch-all) is filed into this single mailbox.
 		"DEFAULT_MAILBOX": "inbox@zenithpayments.support",

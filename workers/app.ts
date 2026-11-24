@@ -4,9 +4,9 @@
 
 import { routeAgentRequest } from "agents";
 import { appLogger, configureAppLogger, createRequestLoggerMiddleware, errorFields } from "@zp-shared/logger";
+import { createCloudflareAccessMiddleware } from "@zp-shared/hono-app/cloudflare-access";
 import { createRequestIdMiddleware } from "@zp-shared/hono-app/request-id";
 import { Hono } from "hono";
-import { jwtVerify, createRemoteJWKSet } from "jose";
 import {
 	RouterContextProvider,
 	createContext,
@@ -34,17 +34,6 @@ const requestHandler = createRequestHandler(
 	import.meta.env.MODE,
 );
 
-function getAccessUrls(teamDomain: string) {
-	const certsPath = "/cdn-cgi/access/certs";
-	const teamUrl = new URL(teamDomain);
-	const issuer = teamUrl.origin;
-	const certsUrl = teamUrl.pathname.endsWith(certsPath)
-		? teamUrl
-		: new URL(certsPath, issuer);
-
-	return { issuer, certsUrl };
-}
-
 // Main app that wraps the API and adds React Router fallback
 const app = new Hono<{ Bindings: Env }>();
 
@@ -54,43 +43,10 @@ app.use("*", createRequestIdMiddleware());
 // One `http_request` entry per request, ahead of Access so a rejected request is logged too. Bodies stay out: they are mail.
 app.use("*", createRequestLoggerMiddleware({ bodies: "none" }));
 
-// Cloudflare Access JWT validation middleware (production only)
-app.use("*", async (c, next) => {
-	// Skip validation in development
-	if (import.meta.env.DEV) {
-		return next();
-	}
-
-	const { POLICY_AUD, TEAM_DOMAIN } = c.env;
-
-	// Fail closed in production if Access is not configured.
-	if (!POLICY_AUD || !TEAM_DOMAIN) {
-		return c.text(
-			"Cloudflare Access must be configured in production. Set POLICY_AUD and TEAM_DOMAIN.",
-			500,
-		);
-	}
-
-	const token = c.req.header("cf-access-jwt-assertion");
-	if (!token) {
-		return c.text("Missing required CF Access JWT", 403);
-	}
-
-	try {
-		const { issuer, certsUrl } = getAccessUrls(TEAM_DOMAIN);
-		const JWKS = createRemoteJWKSet(certsUrl);
-		await jwtVerify(token, JWKS, {
-			issuer,
-			audience: POLICY_AUD,
-		});
-	} catch {
-		return c.text("Invalid or expired Access token", 403);
-	}
-
-	// Authorization model note: once a teammate passes the shared Cloudflare
-	// Access policy, they can access all mailboxes in this app by design.
-	return next();
-});
+// Cloudflare Access JWT validation (production only; the shared check has no development switch).
+// Authorization model note: once a teammate passes the shared Cloudflare
+// Access policy, they can access all mailboxes in this app by design.
+if (!import.meta.env.DEV) app.use("*", createCloudflareAccessMiddleware());
 
 // MCP server endpoint — used by AI coding tools (ProtoAgent, Claude Code, Cursor, etc.)
 // Must be before API routes and React Router catch-all
