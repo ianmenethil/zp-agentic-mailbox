@@ -2,6 +2,9 @@
 
 Notable changes, newest first. Each entry is dated by its commit.
 
+## 2026-11-24
+- The Cloudflare Access sign-in check now comes from `@zp-shared/hono-app` 0.5.0 (`@zp-shared/hono-app/cloudflare-access`), shared with the other Zenith Workers, instead of a copy in `workers/app.ts`. The status codes are unchanged (500 when `POLICY_AUD` or `TEAM_DOMAIN` is missing, 403 when the token is missing or invalid; the 500 text is now `Cloudflare Access is not configured. Set POLICY_AUD and TEAM_DOMAIN.`), and the check is still skipped in local development. The key set is now reused across requests instead of being created for each one.
+
 ## 2026-11-21
 - Moved `@zp-shared/logger` from 0.8.16 to 0.8.17. Request log entries now also record the W3C `traceparent` header in their `zp` field; nothing else changes.
 - Every request has an id, as in the other Zenith Workers: a valid inbound `x-zp-request-id` header is reused, otherwise one is generated. It is the `trace_id` of the request's log entry and the `x-zp-request-id` header of every response. It comes from `@zp-shared/hono-app` 0.4.0, which needs `@zp-shared/errors` and `hono-problem-details` as peers.

@@ -43,7 +43,7 @@ All logging goes through `@zp-shared/logger` (core entry: `appLogger`, `errorFie
 
 Cloudflare Access JWT is the **single trust boundary**. Any user passing the Access policy can access **every mailbox**, including via `/mcp` — there is no per-mailbox authorization. This is an intentional design choice per the README, not a bug.
 
-Production fails closed if the `POLICY_AUD` / `TEAM_DOMAIN` secrets aren't set (Access middleware in `workers/app.ts`). Local dev bypasses Access entirely.
+The check is `createCloudflareAccessMiddleware` from `@zp-shared/hono-app/cloudflare-access`, registered in `workers/app.ts` after the request id and the request logger and before `/mcp`, the API routes and `/agents/*`. It needs `jose`, which the app installs because the shared entry takes it as an optional peer. Production fails closed: 500 if the `POLICY_AUD` / `TEAM_DOMAIN` secrets aren't set, 403 for a missing or invalid token. The app has no `onError`, so Hono answers those with the message as plain text. Local dev bypasses Access entirely: `workers/app.ts` does not register the check when `import.meta.env.DEV` is set.
 
 ## Gotchas
 
