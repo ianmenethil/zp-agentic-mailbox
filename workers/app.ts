@@ -38,10 +38,17 @@ const requestHandler = createRequestHandler(
 );
 
 // Main app that wraps the API and adds React Router fallback. The factory registers, in order, the problem-details error handler, the
-// request id, the request logger (one line per request, so Access rejections are logged too) and the problem-details 404.
+// request id, the request logger (a line for every failed request, so Access rejections are logged, and for every request that
+// changes something; a read that works leaves none) and the problem-details 404.
 // The request's root span then carries the request id, route, status code and address.
 const app = createZpApp<{ Bindings: Env }>({
-	logger: { level: () => "info", request: { setSpanAttributes: setActiveSpanAttributes } },
+	logger: {
+		level: () => "info",
+		request: {
+			setSpanAttributes: setActiveSpanAttributes,
+			shouldLog: (method) => method !== "GET" && method !== "HEAD" && method !== "OPTIONS",
+		},
+	},
 	problems: { typeBase: "https://mail.zenithpayments.support/problems" },
 });
 
