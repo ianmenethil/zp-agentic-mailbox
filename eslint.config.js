@@ -2,6 +2,7 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
+import { zpObservabilityConsoleBan } from "@zp-shared/observability/eslint";
 
 export default tseslint.config(
   {
@@ -39,6 +40,8 @@ export default tseslint.config(
       ],
     },
   },
+  // Every line goes through `createLogger` (Worker) or `reportBrowserError` (page), so it carries the shared fields.
+  { ...zpObservabilityConsoleBan, files: ["app/**/*.{ts,tsx}", "workers/**/*.ts", "shared/**/*.ts"] },
   {
     files: ["app/**/*.{ts,tsx}"],
     plugins: {
