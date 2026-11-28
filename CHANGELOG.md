@@ -2,6 +2,15 @@
 
 Notable changes, newest first. Each entry is dated by its commit.
 
+## 2026-11-28
+- The Worker moved from `@zp-shared/logger` and `loglayer` to `@zp-shared/observability` 0.12.0 and `@zp-shared/hono-app` 0.7.4 (and `@zp-shared/rpc` 0.7.3), so it logs, traces, reports errors and audits like the other Zenith Workers, and one log viewer shows them all.
+- The root app is built with `createZpApp`. The Access check still runs after it, but its 403 and 500 answers are now problem JSON instead of plain text. Every request line is `zp.http.request` with OpenTelemetry field names; the old `http_request` entry and its `trace_id`, `req.*` and `resp.*` fields are gone, and the request's trace span carries the request id, route, status code and address.
+- Every other log line has a stable message, an `event.name` from one map (`zp.app.email.received`, `zp.app.rpc.email_sent`, `zp.app.email.forward_failed` and others) and `zp.*` fields; the old snake_case event names are gone. The `email()` handler and the RPC mailer write their lines under their own `zp.request_id`, and the mailer reuses the caller's id when `send` receives one.
+- Each MCP tool call writes one `zp.mcp.request` line and one trace span.
+- Browser errors from the page are reported to `POST /api/client-errors` (`installBrowserErrorReporter` and `handleClientErrors`, rate limited by the `CLIENT_ERROR_LIMITER` binding) and log at error level, which opens a Cloudflare Issue. The three `console.error` calls in the page now use `reportBrowserError`.
+- Mailbox and folder changes (create, delete, change settings, including forwarding) are recorded in the shared `zp-telemetry` audit table through the new `AUDIT_DB` binding, kept 60 days. Messages sent, replied to, forwarded, deleted or moved are not audited. No address, subject or body is written to an entry.
+- `wrangler.jsonc` has the standard observability block (traces sampled at 25%, source maps uploaded, version metadata); `pnpm run check:observability` verifies it and is part of `pnpm check`. `zpObservabilityConsoleBan` is on in the lint config.
+
 ## 2026-11-24
 - The Cloudflare Access sign-in check now comes from `@zp-shared/hono-app` 0.5.0 (`@zp-shared/hono-app/cloudflare-access`), shared with the other Zenith Workers, instead of a copy in `workers/app.ts`. The status codes are unchanged (500 when `POLICY_AUD` or `TEAM_DOMAIN` is missing, 403 when the token is missing or invalid; the 500 text is now `Cloudflare Access is not configured. Set POLICY_AUD and TEAM_DOMAIN.`), and the check is still skipped in local development. The key set is now reused across requests instead of being created for each one.
 
