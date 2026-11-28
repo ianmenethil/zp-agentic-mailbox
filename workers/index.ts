@@ -5,9 +5,10 @@
 import { type Context, Hono } from "hono";
 import { cors } from "hono/cors";
 import PostalMime from "postal-mime";
-import { appLogger, errorFields } from "@zp-shared/logger";
+import { createLogger, ZP_REQUEST_ID, type Logger, type RequestLogFields } from "@zp-shared/observability";
 import { z } from "zod";
 import { sendEmail } from "./email-sender";
+import { auditRouteChange, forwardingEnabled, recordMailboxAudit, SYSTEM_ACTOR } from "./lib/audit";
 import { storeAttachments, type StoredAttachment } from "./lib/attachments";
 import {
 	validateSender,
@@ -16,6 +17,7 @@ import {
 	buildThreadingHeaders,
 	listMailboxes,
 } from "./lib/email-helpers";
+import { EVENTS } from "./lib/log";
 import { SendEmailRequestSchema } from "./lib/schemas";
 import { handleReplyEmail, handleForwardEmail } from "./routes/reply-forward";
 import { Folders } from "../shared/folders";
@@ -23,6 +25,8 @@ import type { Env } from "./types";
 import { requireMailbox, type MailboxContext } from "./lib/mailbox";
 
 type AppContext = Context<MailboxContext>;
+
+const logger = createLogger<RequestLogFields>({ "zp.component": "mailbox.inbound" });
 
 // -- Request body schemas (kept for validation) ---------------------
 
@@ -115,6 +119,7 @@ app.post("/api/v1/mailboxes", async (c) => {
 	await c.env.BUCKET.put(key, JSON.stringify(finalSettings));
 	const stub = c.env.MAILBOX.get(c.env.MAILBOX.idFromName(email));
 	await stub.getFolders();
+	await auditRouteChange(c, "create_mailbox", { mailboxId: email, forwardingEnabled: forwardingEnabled(finalSettings) });
 	return c.json({ id: email, email, name, settings: finalSettings }, 201);
 });
 
@@ -131,6 +136,7 @@ app.put("/api/v1/mailboxes/:mailboxId", async (c) => {
 	const key = `mailboxes/${mailboxId}.json`;
 	if (!(await c.env.BUCKET.head(key))) return c.json({ error: "Not found" }, 404);
 	await c.env.BUCKET.put(key, JSON.stringify(settings));
+	await auditRouteChange(c, "update_mailbox_settings", { mailboxId, forwardingEnabled: forwardingEnabled(settings) });
 	return c.json({ id: mailboxId, name: mailboxId, email: mailboxId, settings });
 });
 
@@ -139,6 +145,7 @@ app.delete("/api/v1/mailboxes/:mailboxId", async (c) => {
 	const key = `mailboxes/${mailboxId}.json`;
 	if (!(await c.env.BUCKET.head(key))) return c.json({ error: "Not found" }, 404);
 	await c.env.BUCKET.delete(key); // TODO: also delete DO data and R2 attachment blobs
+	await auditRouteChange(c, "delete_mailbox", { mailboxId });
 	return c.body(null, 204);
 });
 
@@ -212,7 +219,7 @@ app.post("/api/v1/mailboxes/:mailboxId/emails", async (c: AppContext) => {
 			to, cc, bcc, from, subject, html, text,
 			attachments: attachments?.map((att) => ({ content: att.content, filename: att.filename, type: att.type, disposition: att.disposition || "attachment", contentId: att.contentId })),
 			...(in_reply_to ? { headers: buildThreadingHeaders(in_reply_to, references || []) } : {}),
-		}).catch((e) => appLogger.error("email_delivery_failed", { kind: "send", ...errorFields(e) })),
+		}).catch((e) => c.var.logger.error("email delivery failed", { "event.name": EVENTS.emailDeliveryFailed, "zp.kind": "send", error: e })),
 	);
 	return c.json({ id: messageId, status: "sent" }, 202);
 });
@@ -286,18 +293,26 @@ app.post("/api/v1/mailboxes/:mailboxId/folders", async (c: AppContext) => {
 	const slug = slugify(name);
 	if (!slug) return c.json({ error: "Folder name must contain alphanumeric characters" }, 400);
 	const f = await c.var.mailboxStub.createFolder(slug, name);
-	return f ? c.json(f, 201) : c.json({ error: "Folder with this name already exists" }, 409);
+	if (!f) return c.json({ error: "Folder with this name already exists" }, 409);
+	await auditRouteChange(c, "create_folder", { mailboxId: c.req.param("mailboxId")!, folderId: slug });
+	return c.json(f, 201);
 });
 
 app.put("/api/v1/mailboxes/:mailboxId/folders/:id", async (c: AppContext) => {
 	const { name } = (await c.req.json()) as { name: string };
-	const f = await c.var.mailboxStub.updateFolder(c.req.param("id")!, name);
-	return f ? c.json(f) : c.json({ error: "Folder not found" }, 404);
+	const folderId = c.req.param("id")!;
+	const f = await c.var.mailboxStub.updateFolder(folderId, name);
+	if (!f) return c.json({ error: "Folder not found" }, 404);
+	await auditRouteChange(c, "update_folder", { mailboxId: c.req.param("mailboxId")!, folderId });
+	return c.json(f);
 });
 
 app.delete("/api/v1/mailboxes/:mailboxId/folders/:id", async (c: AppContext) => {
-	const ok = await c.var.mailboxStub.deleteFolder(c.req.param("id")!);
-	return ok ? c.body(null, 204) : c.json({ error: "Folder not found or cannot be deleted" }, 400);
+	const folderId = c.req.param("id")!;
+	const ok = await c.var.mailboxStub.deleteFolder(folderId);
+	if (!ok) return c.json({ error: "Folder not found or cannot be deleted" }, 400);
+	await auditRouteChange(c, "delete_folder", { mailboxId: c.req.param("mailboxId")!, folderId });
+	return c.body(null, 204);
 });
 
 // -- Search ---------------------------------------------------------
@@ -357,7 +372,23 @@ async function streamToArrayBuffer(stream: ReadableStream, streamSize: number) {
 	return result;
 }
 
+/**
+ * Handles one inbound message from Email Routing. It is not an HTTP request, so it gets its own `zp.request_id`, which every line of
+ * the message and its audit entry carry. A failure is rethrown so Cloudflare can retry delivery or bounce the message.
+ */
 async function receiveEmail(event: ForwardableEmailMessage, env: Env, ctx: ExecutionContext) {
+	const requestId = crypto.randomUUID();
+	const log = logger.with({ [ZP_REQUEST_ID]: requestId });
+	try {
+		await fileInboundEmail(event, env, ctx, log, requestId);
+	} catch (e) {
+		log.error("email receive failed", { "event.name": EVENTS.emailReceiveFailed, error: e });
+		// Swallowing the error would silently drop the email.
+		throw e;
+	}
+}
+
+async function fileInboundEmail(event: ForwardableEmailMessage, env: Env, ctx: ExecutionContext, log: Logger<RequestLogFields>, requestId: string) {
 	const rawEmail = await streamToArrayBuffer(event.raw, event.rawSize);
 	const parsedEmail = await new PostalMime().parse(rawEmail);
 
@@ -375,7 +406,7 @@ async function receiveEmail(event: ForwardableEmailMessage, env: Env, ctx: Execu
 		mailboxId = defaultMailbox;
 	} else if (allowedAddresses.length > 0) {
 		mailboxId = allRecipients.find((addr) => allowedAddresses.includes(addr));
-		if (!mailboxId) { appLogger.info("email_ignored", { reason: "no_recipient_match" }); return; }
+		if (!mailboxId) { log.info("email ignored", { "event.name": EVENTS.emailIgnored, "zp.reason": "no_recipient_match" }); return; }
 	} else { mailboxId = allRecipients[0]; }
 	if (!mailboxId) throw new Error("received email with no valid recipient address");
 
@@ -383,7 +414,7 @@ async function receiveEmail(event: ForwardableEmailMessage, env: Env, ctx: Execu
 	const mailboxKey = `mailboxes/${mailboxId}.json`;
 	if (!(await env.BUCKET.head(mailboxKey))) {
 		if (!defaultMailbox) {
-			appLogger.info("email_ignored", { reason: "mailbox_missing" });
+			log.info("email ignored", { "event.name": EVENTS.emailIgnored, "zp.reason": "mailbox_missing" });
 			return;
 		}
 		// Auto-provision the catch-all mailbox on first delivery.
@@ -397,7 +428,16 @@ async function receiveEmail(event: ForwardableEmailMessage, env: Env, ctx: Execu
 		await env.BUCKET.put(mailboxKey, JSON.stringify(defaultSettings));
 		const bootstrap = env.MAILBOX.get(env.MAILBOX.idFromName(mailboxId));
 		await bootstrap.getFolders();
-		appLogger.info("mailbox_auto_created", {});
+		log.info("mailbox auto-created", { "event.name": EVENTS.mailboxAutoCreated });
+		await recordMailboxAudit({
+			db: env.AUDIT_DB,
+			logger: log,
+			requestId,
+			action: "create_mailbox",
+			actorId: SYSTEM_ACTOR,
+			mailboxUid: env.MAILBOX.idFromName(mailboxId).toString(),
+			forwardingEnabled: false,
+		});
 	}
 
 	const stub = env.MAILBOX.get(env.MAILBOX.idFromName(mailboxId));
@@ -444,11 +484,16 @@ async function receiveEmail(event: ForwardableEmailMessage, env: Env, ctx: Execu
 		try {
 			await event.forward(forwardTo);
 		} catch (e) {
-			appLogger.error("email_forward_failed", { email_id: messageId, ...errorFields(e) });
+			log.error("email forward failed", { "event.name": EVENTS.emailForwardFailed, "zp.email_id": messageId, error: e });
 		}
 	}
 
-	appLogger.info("email_received", { email_id: messageId, attachment_count: attachmentData.length, forwarded: Boolean(forwardTo) });
+	log.info("email received", {
+		"event.name": EVENTS.emailReceived,
+		"zp.email_id": messageId,
+		"zp.attachment_count": attachmentData.length,
+		"zp.forwarded": Boolean(forwardTo),
+	});
 
 	if (env.AUTO_DRAFT !== "true") return;
 
@@ -456,7 +501,7 @@ async function receiveEmail(event: ForwardableEmailMessage, env: Env, ctx: Execu
 	ctx.waitUntil(agentStub.fetch(new Request("https://agents/onNewEmail", {
 		method: "POST", headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ mailboxId, emailId: messageId, sender: (parsedEmail.from?.address || "").toLowerCase(), subject: parsedEmail.subject || "", threadId }),
-	})).catch((e) => appLogger.error("auto_draft_trigger_failed", { email_id: messageId, ...errorFields(e) })));
+	})).catch((e) => log.error("auto draft trigger failed", { "event.name": EVENTS.autoDraftTriggerFailed, "zp.email_id": messageId, error: e })));
 }
 
 export { app, receiveEmail };

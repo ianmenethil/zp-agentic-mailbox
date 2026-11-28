@@ -9,8 +9,11 @@
  * - verifyDraft: reviews draft email bodies and removes agent/system artifacts.
  */
 
-import { appLogger, errorFields } from "@zp-shared/logger";
+import { createLogger, type RequestLogFields } from "@zp-shared/observability";
 import { stripHtmlToText, textToHtml } from "./email-helpers";
+import { EVENTS } from "./log";
+
+const logger = createLogger<RequestLogFields>({ "zp.component": "mailbox.ai" });
 
 // ── Prompt Injection Scanner ───────────────────────────────────────
 
@@ -45,7 +48,7 @@ export async function isPromptInjection(ai: Ai, bodyHtml: string | null | undefi
 		
 		return result.includes("YES");
 	} catch (e) {
-		appLogger.error("prompt_injection_scan_failed", { ...errorFields(e) });
+		logger.error("prompt injection scan failed", { "event.name": EVENTS.promptInjectionScanFailed, error: e });
 		// Fail closed: treat scanner failures as potential injection to avoid
 		// auto-drafting replies to emails we couldn't verify.
 		// The email is still stored in the inbox — only auto-draft is skipped.
@@ -161,9 +164,10 @@ export async function verifyDraft(ai: Ai, body: string): Promise<string> {
 		// This threshold balances between catching real artifacts and
 		// preventing the verifier from gutting legitimate emails.
 		if (cleanedTrimmed.length < replyText.trim().length * 0.5) {
-			appLogger.warn("draft_verifier_fallback", {
-				original_chars: replyText.trim().length,
-				cleaned_chars: cleanedTrimmed.length,
+			logger.warn("draft verifier output rejected", {
+				"event.name": EVENTS.draftVerifierFallback,
+				"zp.original_chars": replyText.trim().length,
+				"zp.cleaned_chars": cleanedTrimmed.length,
 			});
 			return body;
 		}
@@ -178,7 +182,7 @@ export async function verifyDraft(ai: Ai, body: string): Promise<string> {
 			? `${cleanedTrimmed}\n\n${quotedBlock}`
 			: cleanedTrimmed;
 	} catch (e) {
-		appLogger.error("draft_verifier_failed", { ...errorFields(e) });
+		logger.error("draft verifier failed", { "event.name": EVENTS.draftVerifierFailed, error: e });
 		return "";
 	}
 }

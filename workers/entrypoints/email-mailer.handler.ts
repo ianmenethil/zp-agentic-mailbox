@@ -2,10 +2,12 @@ import type {
 	EmailAddress,
 	EmailMessage,
 	EmailRpcSendData,
+	RpcCallContext,
 	RpcResult,
 } from "@zp-shared/rpc";
-import { appLogger, errorFields } from "@zp-shared/logger";
+import { createLogger, ZP_REQUEST_ID, type RequestLogFields } from "@zp-shared/observability";
 import { Folders } from "../../shared/folders";
+import { EVENTS } from "../lib/log";
 import { sendEmail } from "../email-sender";
 import {
 	generateMessageId,
@@ -18,6 +20,8 @@ import {
 } from "../lib/rpc-send-policy";
 import { resolveRpcSentMailbox } from "../lib/rpc-sent-mailbox";
 import type { Env } from "../types";
+
+const logger = createLogger<RequestLogFields>({ "zp.component": "mailbox.rpc" });
 
 function addressListToString(
 	value: EmailAddress | EmailAddress[] | undefined,
@@ -71,8 +75,11 @@ async function saveRpcSendToSent(
 export async function handleRpcSend(
 	env: Env,
 	message: EmailMessage,
+	call?: RpcCallContext,
 	allowedFrom: readonly string[] = DEFAULT_RPC_ALLOWED_FROM,
 ): Promise<RpcResult<EmailRpcSendData>> {
+	// An RPC call carries no headers: the caller's id travels in `call`, and a call without one gets its own.
+	const log = logger.with({ [ZP_REQUEST_ID]: call?.requestId ?? crypto.randomUUID() });
 	try {
 		assertRpcSenderAllowed(message.from, allowedFrom);
 		if (!message.subject?.trim()) {
@@ -102,20 +109,21 @@ export async function handleRpcSend(
 		try {
 			await saveRpcSendToSent(env, message, fromEmail, result.messageId);
 		} catch (e) {
-			appLogger.error("rpc_sent_copy_failed", {
-				message_id: result.messageId,
-				...errorFields(e),
+			log.error("rpc sent copy failed", {
+				"event.name": EVENTS.rpcSentCopyFailed,
+				"zp.message_id": result.messageId,
+				error: e,
 			});
 		}
 
-		appLogger.info("rpc_email_sent", { message_id: result.messageId });
+		log.info("rpc email sent", { "event.name": EVENTS.rpcEmailSent, "zp.message_id": result.messageId });
 		return { ok: true, data: { messageId: result.messageId } };
 	} catch (e) {
 		const detail = e instanceof Error ? e.message : String(e);
 		const status = /not allowed/i.test(detail) ? 403 : 502;
 		// The not-allowed message carries the sender's address, so only the reason is logged for it.
-		if (status === 403) appLogger.warn("rpc_email_rejected", { status, reason: "sender_not_allowed" });
-		else appLogger.error("rpc_email_failed", { status, ...errorFields(e) });
+		if (status === 403) log.warn("rpc email rejected", { "event.name": EVENTS.rpcEmailRejected, "zp.status": status, "zp.reason": "sender_not_allowed" });
+		else log.error("rpc email failed", { "event.name": EVENTS.rpcEmailFailed, "zp.status": status, error: e });
 		return { ok: false, status, detail };
 	}
 }

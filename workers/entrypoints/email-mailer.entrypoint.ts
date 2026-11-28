@@ -3,6 +3,7 @@ import type {
 	EmailMessage,
 	EmailRpcContract,
 	EmailRpcSendData,
+	RpcCallContext,
 	RpcResult,
 } from "@zp-shared/rpc";
 import type { Env } from "../types";
@@ -14,7 +15,8 @@ export class EmailMailerEntrypoint
 {
 	async send(
 		message: EmailMessage,
+		call?: RpcCallContext,
 	): Promise<RpcResult<EmailRpcSendData>> {
-		return handleRpcSend(this.env, message);
+		return handleRpcSend(this.env, message, call);
 	}
 }

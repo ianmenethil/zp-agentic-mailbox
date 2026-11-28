@@ -5,8 +5,11 @@
 import type { EntryContext, RouterContextProvider } from "react-router";
 import { ServerRouter } from "react-router";
 import { isbot } from "isbot";
-import { appLogger, errorFields } from "@zp-shared/logger";
+import { createLogger, type RequestLogFields } from "@zp-shared/observability";
 import { renderToReadableStream } from "react-dom/server";
+import { EVENTS } from "../workers/lib/log";
+
+const logger = createLogger<RequestLogFields>({ "zp.component": "mailbox.ssr" });
 
 export default async function handleRequest(
   request: Request,
@@ -27,7 +30,7 @@ export default async function handleRequest(
         // errors encountered during initial shell rendering since they'll
         // reject and get logged in handleDocumentRequest.
         if (shellRendered) {
-          appLogger.error("ssr_render_failed", { ...errorFields(error) });
+          logger.error("ssr render failed", { "event.name": EVENTS.ssrRenderFailed, error });
         }
       },
     }

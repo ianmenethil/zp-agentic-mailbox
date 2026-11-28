@@ -4,6 +4,7 @@
 
 import { Loader } from "@cloudflare/kumo";
 import { PlugsIcon, RobotIcon } from "@phosphor-icons/react";
+import { reportBrowserError } from "@zp-shared/observability/browser";
 import { useEffect, useState } from "react";
 import MCPPanel from "./MCPPanel";
 
@@ -17,7 +18,7 @@ function LazyAgentPanel() {
 		import("~/components/AgentPanel").then((mod) => {
 			setAgentChat(() => mod.default);
 		}).catch((err) => {
-			console.error("Failed to load AgentPanel:", err);
+			reportBrowserError("agent_panel.load", err, { handled: true });
 			setLoadError("Failed to load agent panel");
 		});
 	}, []);

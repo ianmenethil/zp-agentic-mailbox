@@ -3,7 +3,7 @@
 //     https://opensource.org/licenses/Apache-2.0
 
 import type { Context } from "hono";
-import { appLogger, errorFields } from "@zp-shared/logger";
+import { EVENTS } from "../lib/log";
 import { sendEmail } from "../email-sender";
 import { storeAttachments } from "../lib/attachments";
 import type { EmailFull } from "../lib/schemas";
@@ -111,7 +111,7 @@ async function sendFromOriginal(c: AppContext, kind: "reply" | "forward") {
 			})),
 			headers: chain ? buildThreadingHeaders(chain.originalMsgId, chain.references) : undefined,
 		}).catch((e) => {
-			appLogger.error("email_delivery_failed", { kind, ...errorFields(e) });
+			c.var.logger.error("email delivery failed", { "event.name": EVENTS.emailDeliveryFailed, "zp.kind": kind, error: e });
 		}),
 	);
 

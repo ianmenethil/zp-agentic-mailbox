@@ -12,6 +12,7 @@ import {
 } from "@cloudflare/kumo";
 import { WarningIcon } from "@phosphor-icons/react";
 import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { reportBrowserError } from "@zp-shared/observability/browser";
 import { forwardRef, useState } from "react";
 import {
 	isRouteErrorResponse,
@@ -45,7 +46,7 @@ function makeQueryClient() {
 			onError: (error) => {
 				// Global fallback for mutations that don't handle errors themselves.
 				// Consumers using mutateAsync + try/catch handle their own errors.
-				console.error("Mutation failed:", error);
+				reportBrowserError("mutation.failed", error, { handled: true });
 			},
 		}),
 	});

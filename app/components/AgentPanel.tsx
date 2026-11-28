@@ -18,6 +18,7 @@ import {
 	StopIcon,
 	PencilSimpleIcon,
 } from "@phosphor-icons/react";
+import { reportBrowserError } from "@zp-shared/observability/browser";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
 import Markdown from "react-markdown";
@@ -540,7 +541,7 @@ export default function AgentPanel() {
 				useAgentChat: c.useAgentChat,
 			}),
 		).catch((err) => {
-			console.error("Failed to load agent modules:", err);
+			reportBrowserError("agent.load", err, { handled: true });
 			setLoadError("Failed to connect to agent. Reload to retry.");
 		});
 	}, []);

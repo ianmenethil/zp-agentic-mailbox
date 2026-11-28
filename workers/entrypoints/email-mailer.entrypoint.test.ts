@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { afterEach, describe, it, mock } from "node:test";
 import type { EmailMessage } from "@zp-shared/rpc";
+import { captureLogLines, linesOf } from "../test-support/capture-console";
 import type { Env } from "../types";
 import { handleRpcSend } from "./email-mailer.handler";
 
@@ -224,5 +225,32 @@ describe("handleRpcSend", () => {
 
 		assert.equal(saved[0]?.email.cc, null);
 		assert.equal(saved[0]?.email.bcc, null);
+	});
+
+	describe("request id", () => {
+		afterEach(() => mock.restoreAll());
+
+		it("puts the caller's request id on its lines, and makes one when the caller sent none", async () => {
+			const lines = captureLogLines();
+			const env = makeEnv(async () => ({ messageId: "msg_id" }));
+
+			await handleRpcSend(env, baseMessage, { requestId: "caller-request-1" });
+			await handleRpcSend(env, baseMessage);
+
+			const [fromCaller, generated] = linesOf(lines, "zp.app.rpc.email_sent");
+			assert.equal(fromCaller?.["zp.request_id"], "caller-request-1");
+			assert.match(String(generated?.["zp.request_id"]), /^[0-9a-f-]{36}$/);
+		});
+
+		it("logs a rejected sender without the address", async () => {
+			const lines = captureLogLines();
+			const env = makeEnv(async () => ({ messageId: "msg_id" }));
+
+			await handleRpcSend(env, { ...baseMessage, from: "inbox@zenithpayments.support" });
+
+			const [rejected] = linesOf(lines, "zp.app.rpc.email_rejected");
+			assert.equal(rejected?.level, "warn");
+			assert.ok(!JSON.stringify(rejected).includes("@"));
+		});
 	});
 });

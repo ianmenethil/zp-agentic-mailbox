@@ -14,7 +14,8 @@
  * are reused directly — this module covers the remaining shared operations.
  */
 
-import { appLogger, errorFields } from "@zp-shared/logger";
+import { createLogger, type RequestLogFields } from "@zp-shared/observability";
+import { EVENTS } from "./log";
 import type { EmailFull } from "./schemas";
 import {
 	getMailboxStub,
@@ -31,6 +32,8 @@ import { verifyDraft } from "./ai";
 import { sendEmail } from "../email-sender";
 import { Folders } from "../../shared/folders";
 import type { Env } from "../types";
+
+const logger = createLogger<RequestLogFields>({ "zp.component": "mailbox.tools" });
 
 // ── Type casts for DO methods not on the base stub type ────────────
 type MailboxSearchStub = {
@@ -443,7 +446,7 @@ export async function toolSendReply(
 			headers: buildThreadingHeaders(originalMsgId, references),
 		});
 	} catch (e) {
-		appLogger.error("email_send_failed", { tool: "send_reply", ...errorFields(e) });
+		logger.error("email send failed", { "event.name": EVENTS.emailSendFailed, "zp.tool": "send_reply", error: e });
 		return { error: `Failed to send reply: ${(e as Error).message}` };
 	}
 
@@ -507,7 +510,7 @@ export async function toolSendEmail(
 			html: sanitizedBody,
 		});
 	} catch (e) {
-		appLogger.error("email_send_failed", { tool: "send_email", ...errorFields(e) });
+		logger.error("email send failed", { "event.name": EVENTS.emailSendFailed, "zp.tool": "send_email", error: e });
 		return { error: `Failed to send email: ${(e as Error).message}` };
 	}
 

@@ -22,6 +22,7 @@ import {
 } from "../lib/tools";
 import { Folders, FOLDER_TOOL_DESCRIPTION, MOVE_FOLDER_TOOL_DESCRIPTION } from "../../shared/folders";
 import type { Env } from "../types";
+import { createObservedTool } from "./observed-tool";
 
 /** Wrap a plain result object into MCP content format. */
 function mcpText(result: unknown) {
@@ -69,6 +70,7 @@ export class EmailMCP extends McpAgent<Env> {
 
 	async init() {
 		const env = this.env;
+		const tool = createObservedTool(this.server);
 
 		/**
 		 * Verify a mailbox exists in R2 before operating on it.
@@ -83,7 +85,7 @@ export class EmailMCP extends McpAgent<Env> {
 		};
 
 		// ── list_mailboxes ─────────────────────────────────────────
-		this.server.tool(
+		tool(
 			"list_mailboxes",
 			"List all available mailboxes",
 			{},
@@ -94,7 +96,7 @@ export class EmailMCP extends McpAgent<Env> {
 		);
 
 		// ── list_emails ────────────────────────────────────────────
-		this.server.tool(
+		tool(
 			"list_emails",
 			"List emails in a mailbox folder. Returns email metadata (id, subject, sender, recipient, date, read/starred status, thread_id).",
 			{
@@ -123,7 +125,7 @@ export class EmailMCP extends McpAgent<Env> {
 		);
 
 		// ── get_email ──────────────────────────────────────────────
-		this.server.tool(
+		tool(
 			"get_email",
 			"Get a single email with its full body content. Use this to read the actual content of an email.",
 			{
@@ -145,7 +147,7 @@ export class EmailMCP extends McpAgent<Env> {
 		);
 
 		// ── get_thread ─────────────────────────────────────────────
-		this.server.tool(
+		tool(
 			"get_thread",
 			"Get all emails in a conversation thread. Returns all messages sorted chronologically.",
 			{
@@ -163,7 +165,7 @@ export class EmailMCP extends McpAgent<Env> {
 		);
 
 		// ── search_emails ──────────────────────────────────────────
-		this.server.tool(
+		tool(
 			"search_emails",
 			"Search for emails matching a query across subject and body fields.",
 			{
@@ -183,7 +185,7 @@ export class EmailMCP extends McpAgent<Env> {
 		);
 
 		// ── draft_reply ────────────────────────────────────────────
-		this.server.tool(
+		tool(
 			"draft_reply",
 			"Draft a reply to an email and save it to the Drafts folder. Does NOT send — saves a draft for review.",
 			{
@@ -213,7 +215,7 @@ export class EmailMCP extends McpAgent<Env> {
 		);
 
 		// ── create_draft ───────────────────────────────────────────
-		this.server.tool(
+		tool(
 			"create_draft",
 			"Create a new draft email. Can be a new email or a reply draft.",
 			{
@@ -259,7 +261,7 @@ export class EmailMCP extends McpAgent<Env> {
 		);
 
 		// ── update_draft ───────────────────────────────────────────
-		this.server.tool(
+		tool(
 			"update_draft",
 			"Update an existing draft email's content.",
 			{
@@ -295,7 +297,7 @@ export class EmailMCP extends McpAgent<Env> {
 		);
 
 		// ── delete_email ───────────────────────────────────────────
-		this.server.tool(
+		tool(
 			"delete_email",
 			"Permanently delete an email by ID.",
 			{
@@ -311,7 +313,7 @@ export class EmailMCP extends McpAgent<Env> {
 		);
 
 		// ── send_reply ─────────────────────────────────────────────
-		this.server.tool(
+		tool(
 			"send_reply",
 			"Send a reply to an email. Only call after drafting and getting confirmation.",
 			{
@@ -353,7 +355,7 @@ export class EmailMCP extends McpAgent<Env> {
 		);
 
 		// ── send_email ─────────────────────────────────────────────
-		this.server.tool(
+		tool(
 			"send_email",
 			"Send a new email (not a reply). Only call after getting confirmation.",
 			{
@@ -384,7 +386,7 @@ export class EmailMCP extends McpAgent<Env> {
 		);
 
 		// ── mark_email_read ────────────────────────────────────────
-		this.server.tool(
+		tool(
 			"mark_email_read",
 			"Mark an email as read or unread.",
 			{
@@ -401,7 +403,7 @@ export class EmailMCP extends McpAgent<Env> {
 		);
 
 		// ── move_email ─────────────────────────────────────────────
-		this.server.tool(
+		tool(
 			"move_email",
 			"Move an email to a different folder (inbox, sent, draft, archive, trash).",
 			{

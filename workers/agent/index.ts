@@ -9,7 +9,7 @@ import {
 	convertToModelMessages,
 	stepCountIs,
 } from "ai";
-import { appLogger, errorFields } from "@zp-shared/logger";
+import { createLogger, type RequestLogFields } from "@zp-shared/observability";
 import { createWorkersAI } from "workers-ai-provider";
 import { z } from "zod";
 import type { EmailFull, EmailMetadata } from "../lib/schemas";
@@ -30,8 +30,11 @@ import {
 	toolMoveEmail,
 	toolDiscardDraft,
 } from "../lib/tools";
+import { EVENTS } from "../lib/log";
 import { Folders, FOLDER_TOOL_DESCRIPTION, MOVE_FOLDER_TOOL_DESCRIPTION } from "../../shared/folders";
 import type { Env } from "../types";
+
+const logger = createLogger<RequestLogFields>({ "zp.component": "mailbox.agent" });
 
 // AI SDK v6 changed tool() overloads significantly. We define tools as plain
 // objects matching the Tool type to avoid overload resolution issues.
@@ -313,7 +316,7 @@ export class EmailAgent extends AIChatAgent<any> {
 					headers: { "Content-Type": "application/json" },
 				});
 			} catch (e) {
-				appLogger.error("agent_new_email_failed", { ...errorFields(e) });
+				logger.error("agent new email failed", { "event.name": EVENTS.agentNewEmailFailed, error: e });
 				return new Response(
 					JSON.stringify({ error: (e as Error).message }),
 					{ status: 500, headers: { "Content-Type": "application/json" } },
@@ -335,6 +338,7 @@ export class EmailAgent extends AIChatAgent<any> {
 		threadId: string;
 	}) {
 		const env = this.env as Env;
+		const log = logger.with({ "zp.email_id": emailData.emailId });
 		const workersai = createWorkersAI({ binding: env.AI });
 		const tools = createEmailTools(env, emailData.mailboxId);
 		const systemPrompt = await getSystemPrompt(env, emailData.mailboxId);
@@ -350,7 +354,7 @@ export class EmailAgent extends AIChatAgent<any> {
 			if (email?.body) {
 				const isInjection = await isPromptInjection(env.AI, email.body);
 				if (isInjection) {
-					appLogger.warn("auto_draft_skipped", { reason: "prompt_injection", email_id: emailData.emailId });
+					log.warn("auto draft skipped", { "event.name": EVENTS.autoDraftSkipped, "zp.reason": "prompt_injection" });
 					
 					// Log to agent chat so the user knows why it skipped
 					const newMessages = [
@@ -398,7 +402,7 @@ export class EmailAgent extends AIChatAgent<any> {
 			if (threadContext) {
 				const threadInjection = await isPromptInjection(env.AI, threadContext);
 				if (threadInjection) {
-					appLogger.warn("auto_draft_skipped", { reason: "prompt_injection_in_thread", email_id: emailData.emailId, thread_id: emailData.threadId });
+					log.warn("auto draft skipped", { "event.name": EVENTS.autoDraftSkipped, "zp.reason": "prompt_injection_in_thread", "zp.thread_id": emailData.threadId });
 					const newMessages = [
 						{
 							id: crypto.randomUUID(),
@@ -421,7 +425,7 @@ export class EmailAgent extends AIChatAgent<any> {
 			}
 		}
 		} catch (e) {
-			appLogger.warn("agent_pre_read_failed", { ...errorFields(e) });
+			log.warn("agent pre-read failed", { "event.name": EVENTS.agentPreReadFailed, error: e });
 		}
 
 		let autoPrompt = `A new email just arrived. Draft an appropriate response using draft_reply.
@@ -549,7 +553,7 @@ Based on the email content and thread context above, draft a reply using draft_r
 
 			return { status: "draft_generated", text: result.text };
 		} catch (e) {
-			appLogger.error("auto_draft_failed", { email_id: emailData.emailId, ...errorFields(e) });
+			log.error("auto draft failed", { "event.name": EVENTS.autoDraftFailed, error: e });
 			return { status: "error", error: (e as Error).message };
 		}
 	}

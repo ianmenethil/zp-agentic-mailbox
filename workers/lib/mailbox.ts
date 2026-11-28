@@ -7,13 +7,16 @@
  * Checks if the mailbox exists in R2, then instantiates the DO stub
  * and attaches it to the Hono context (`c.var.mailboxStub`).
  */
+import type { LoggerVariables } from "@zp-shared/observability";
 import { createMiddleware } from "hono/factory";
 import type { MailboxDO } from "../durableObject";
 import type { Env } from "../types";
 
 export type MailboxContext = {
 	Bindings: Env;
-	Variables: {
+	// `logger` and `requestId` are set by `createZpApp` on the root app this router is mounted under.
+	Variables: LoggerVariables & {
+		requestId: string;
 		mailboxStub: DurableObjectStub<MailboxDO>;
 	};
 };
