@@ -55,6 +55,8 @@ Only mailbox and folder changes are audited, in `workers/lib/audit.ts`: creating
 
 Cloudflare Access JWT is the **single trust boundary**. Any user passing the Access policy can access **every mailbox**, including via `/mcp` — there is no per-mailbox authorization. This is an intentional design choice per the README, not a bug.
 
+People sign in through ZP-Auth-Server, like every other Zenith app behind Access: the Access application for `mail.zenithpayments.support` has one login method, the Generic OIDC provider "Zenith Auth Server" (auth server client `zp-cloudflare-access`, scopes `openid email profile roles`), with automatic redirect on, so the browser goes straight to the auth server's sign-in page. Access reads the email and `roles` from the auth server's ID token for its policy and then issues its own Access JWT, which is the only token this Worker checks. The login method and policy live in Cloudflare Zero Trust and the auth server's client list, not in this repo.
+
 The check is `createCloudflareAccessMiddleware` from `@zp-shared/hono-app/cloudflare-access`, registered in `workers/app.ts` after `createZpApp`'s request id and request logger and before `/mcp`, the API routes and `/agents/*`. It needs `jose`, which the app installs because the shared entry takes it as an optional peer. Production fails closed: 500 if the `POLICY_AUD` / `TEAM_DOMAIN` secrets aren't set, 403 for a missing or invalid token; `createZpApp`'s error handler answers both as problem JSON. The middleware does not expose the token's subject, so the request line has no `user.id`; the audit helper reads the `sub` claim itself. Local dev bypasses Access entirely: `workers/app.ts` does not register the check when `import.meta.env.DEV` is set.
 
 ## Gotchas
