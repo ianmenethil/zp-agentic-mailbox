@@ -2,6 +2,9 @@
 
 Notable changes, newest first. Each entry is dated by its commit.
 
+## 2026-12-06
+- Dependencies updated to their latest releases, including `agents` 0.34.1, `ai` 7.1, TipTap 3.35.1, `@modelcontextprotocol/sdk` 1.32.2 and wrangler 4.171. `@modelcontextprotocol/server` 2.4.0 is now listed, because `agents/mcp` needs it. The AI agent uses `createAI` from `agents/models/ai-sdk` in place of the deprecated `workers-ai-provider`, with the AI Gateway log turned off. TypeScript stays on 6.0.3 and `hono-problem-details` on 0.12.4, because `typescript-eslint` and the shared packages do not support the newer releases yet.
+
 ## 2026-12-05
 - The Worker moved to the `zp-*` header names: `@zp-shared/hono-app` 0.11.1, `@zp-shared/observability` 0.16.1, `@zp-shared/errors` 0.1.3, `@zp-shared/rpc` 0.11.0 and the new `@zp-shared/headers` 0.2.0. Every response carries `zp-request-id` only, and the Worker always makes its own request id because browsers reach it; the mailer's RPC contract is unchanged.
 

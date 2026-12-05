@@ -28,8 +28,8 @@ Architecture: Browser (React SPA + Agent panel) → Hono Worker (API + SSR, `wor
 ## Durable Objects (`workers/`)
 
 - `MailboxDO` (`workers/durableObject/index.ts`) — per-mailbox SQLite storage via Drizzle ORM (`drizzle-orm/durable-sqlite`), migrated via `workers/durableObject/migrations.ts`. Owns email CRUD, threading (`getThreadedEmails` — raw SQL with subject-normalization + window functions), folders, attachments, search, send rate-limiting.
-- `EmailAgent extends AIChatAgent` (`workers/agent/index.ts`) — AI chat backend, exposes email tools (`workers/lib/tools.ts`) via Workers AI.
-- `EmailMCP extends McpAgent<Env>` (`workers/mcp/index.ts`) — MCP server at `/mcp`, lets external MCP clients (Claude Code, Cursor, etc.) operate on any mailbox by passing `mailboxId`.
+- `EmailAgent extends AIChatAgent` (`workers/agent/index.ts`) — AI chat backend, exposes email tools (`workers/lib/tools.ts`) via Workers AI. Models are reached through `createAI` from `agents/models/ai-sdk` on the `AI` binding, which runs them through the account's `default` AI Gateway; `collectLog: false` keeps prompts and replies (mail bodies) out of the gateway log.
+- `EmailMCP extends McpAgent<Env>` (`workers/mcp/index.ts`) — MCP server at `/mcp`, lets external MCP clients (Claude Code, Cursor, etc.) operate on any mailbox by passing `mailboxId`. `agents/mcp` needs both `@modelcontextprotocol/sdk` and `@modelcontextprotocol/server` listed in `package.json` at the exact versions the installed `agents` release names (they are optional peers, so pnpm does not install them).
 
 ## RPC send path (service binding)
 
@@ -62,4 +62,4 @@ The check is `createCloudflareAccessMiddleware` from `@zp-shared/hono-app/cloudf
 - `tsconfig.cloudflare.json` sets `noImplicitAny: false`, weaker than the root `tsconfig.json`'s `strict: true` — applies to `app/**`, `workers/**`, `shared/**`.
 - `@zp-shared/rpc` is installed from a private CDN tarball URL (not the npm registry) — `pnpm install --frozen-lockfile` depends on that URL staying up. The mailer contract (`EmailRpcContract`, `EmailMessage`, `EmailAddress`, `RpcResult`) lives in `@zp-shared/rpc`. This repo no longer depends on `@zp-shared/emails`; its callers (Auth-Server, API-Server, Status-Server) use `@zp-shared/emails/send` to send to this mailer.
 - Tests cover the RPC send policy and Sent folder (`rpc-send-policy`, `rpc-sent-mailbox`, `email-mailer.entrypoint`, `request-id`), the MCP tool line (`observed-tool`), the audit of mailbox and folder changes (`audit`) and the inbound email lines (`inbound-email`). `MailboxDO`, `EmailAgent`, `EmailMCP` itself and the frontend have no automated tests, because they import `cloudflare:workers` or run in a browser.
-- `server.tool` is marked deprecated in `@modelcontextprotocol/sdk` 1.32.1 (use `registerTool`); `createObservedTool` wraps the call the tools already used.
+- `server.tool` is marked deprecated in `@modelcontextprotocol/sdk` 1.32.2 (use `registerTool`); `createObservedTool` wraps the call the tools already used.
