@@ -251,17 +251,20 @@ importers:
         specifier: 3.32.0
         version: 3.32.0
       '@zp-shared/errors':
-        specifier: https://cdn.zenithpayments.support/zp-shared/errors-0.1.2.tgz
-        version: https://cdn.zenithpayments.support/zp-shared/errors-0.1.2.tgz(hono-problem-details@0.12.3(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.16)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.16)
+        specifier: https://cdn.zenithpayments.support/zp-shared/errors-0.1.3.tgz
+        version: https://cdn.zenithpayments.support/zp-shared/errors-0.1.3.tgz(hono-problem-details@0.12.3(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.16)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.16)
+      '@zp-shared/headers':
+        specifier: https://cdn.zenithpayments.support/zp-shared/headers-0.2.0.tgz
+        version: https://cdn.zenithpayments.support/zp-shared/headers-0.2.0.tgz
       '@zp-shared/hono-app':
-        specifier: https://cdn.zenithpayments.support/zp-shared/hono-app-0.7.4.tgz
-        version: https://cdn.zenithpayments.support/zp-shared/hono-app-0.7.4.tgz(@zp-shared/errors@https://cdn.zenithpayments.support/zp-shared/errors-0.1.2.tgz(hono-problem-details@0.12.3(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.16)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.16))(@zp-shared/observability@https://cdn.zenithpayments.support/zp-shared/observability-0.12.0.tgz(hono@4.13.16))(hono-problem-details@0.12.3(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.16)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.16)(jose@6.2.14)
+        specifier: https://cdn.zenithpayments.support/zp-shared/hono-app-0.11.1.tgz
+        version: https://cdn.zenithpayments.support/zp-shared/hono-app-0.11.1.tgz(@zp-shared/errors@https://cdn.zenithpayments.support/zp-shared/errors-0.1.3.tgz(hono-problem-details@0.12.3(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.16)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.16))(@zp-shared/headers@https://cdn.zenithpayments.support/zp-shared/headers-0.2.0.tgz)(@zp-shared/observability@https://cdn.zenithpayments.support/zp-shared/observability-0.16.1.tgz(@zp-shared/headers@https://cdn.zenithpayments.support/zp-shared/headers-0.2.0.tgz)(hono@4.13.16))(hono-problem-details@0.12.3(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.16)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.16)(jose@6.2.14)
       '@zp-shared/observability':
-        specifier: https://cdn.zenithpayments.support/zp-shared/observability-0.12.0.tgz
-        version: https://cdn.zenithpayments.support/zp-shared/observability-0.12.0.tgz(hono@4.13.16)
+        specifier: https://cdn.zenithpayments.support/zp-shared/observability-0.16.1.tgz
+        version: https://cdn.zenithpayments.support/zp-shared/observability-0.16.1.tgz(@zp-shared/headers@https://cdn.zenithpayments.support/zp-shared/headers-0.2.0.tgz)(hono@4.13.16)
       '@zp-shared/rpc':
-        specifier: https://cdn.zenithpayments.support/zp-shared/rpc-0.7.3.tgz
-        version: https://cdn.zenithpayments.support/zp-shared/rpc-0.7.3.tgz
+        specifier: https://cdn.zenithpayments.support/zp-shared/rpc-0.11.0.tgz
+        version: https://cdn.zenithpayments.support/zp-shared/rpc-0.11.0.tgz
       agents:
         specifier: ^0.28.1
         version: 0.28.1(@ai-sdk/provider@4.0.35)(@ai-sdk/react@4.0.163(react@19.3.1)(zod@4.6.7))(@babel/core@8.0.10)(@babel/runtime@8.0.10)(@modelcontextprotocol/client@2.3.1)(@modelcontextprotocol/sdk@1.32.1(@cfworker/json-schema@4.1.4)(supports-color@10.2.2)(zod@4.6.7))(@modelcontextprotocol/server@2.3.1)(ai@7.0.159(zod@4.6.7))(react@19.3.1)(rolldown@1.2.16)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(zod@4.6.7)
@@ -2043,23 +2046,29 @@ packages:
   '@workflow/serde@4.1.0':
     resolution: {integrity: sha512-pav4F2BoirECWR7Nf1TKt+2eETcBj7jj4cBefQ8VXQCA6NPkaKeLfj/zMgi+3zYV5ZIBT4GuUiphsj0/b9hPQQ==}
 
-  '@zp-shared/errors@https://cdn.zenithpayments.support/zp-shared/errors-0.1.2.tgz':
-    resolution: {integrity: sha512-K7WdO5m2kzzNq83uLPh7opGAVBFkHMMbnSJhpAFdc0nhOWqpjbKzfPzku8XkudzLwdSVLLtZmjOQ1UmQNd5cXw==, tarball: https://cdn.zenithpayments.support/zp-shared/errors-0.1.2.tgz}
-    version: 0.1.2
+  '@zp-shared/errors@https://cdn.zenithpayments.support/zp-shared/errors-0.1.3.tgz':
+    resolution: {integrity: sha512-fQVd3D0/vEWLX/YDUh+FT/nue5eRJ5C5EzMAEBAftxwalFvsh4rRXKTykRbZHZ4NKWN2JtGgW98QAhs4zJOYhQ==, tarball: https://cdn.zenithpayments.support/zp-shared/errors-0.1.3.tgz}
+    version: 0.1.3
     engines: {node: '>=22'}
     peerDependencies:
       hono: ^4.13.7
       hono-problem-details: ^0.10.1 || ^0.11.0 || ^0.12.0
 
-  '@zp-shared/hono-app@https://cdn.zenithpayments.support/zp-shared/hono-app-0.7.4.tgz':
-    resolution: {integrity: sha512-7Tyy5Zbz8pt1LRbfvlgcGtgPcwQVXHbjC8MjsI3EV2CmkNcrov61Rr83EcZGBjHo8fWSQDIycF+txW5FKkJtJg==, tarball: https://cdn.zenithpayments.support/zp-shared/hono-app-0.7.4.tgz}
-    version: 0.7.4
+  '@zp-shared/headers@https://cdn.zenithpayments.support/zp-shared/headers-0.2.0.tgz':
+    resolution: {integrity: sha512-M5erPaqZbMbgb8B98uAnOzBTJS3EnpKx0MfPAfX7pMobKw1DCSHB4IB2xTNo/dsCbmBxcximwl2f7P/6NEmwFg==, tarball: https://cdn.zenithpayments.support/zp-shared/headers-0.2.0.tgz}
+    version: 0.2.0
+    engines: {node: '>=22'}
+
+  '@zp-shared/hono-app@https://cdn.zenithpayments.support/zp-shared/hono-app-0.11.1.tgz':
+    resolution: {integrity: sha512-7TP55PNXC8TrWzlU1zF+fq8eWM3DCfu8EKL7FhjTBjeluzgqwbCL1AeTiEIqDOH/mY9v7DKK56eLKjx62L1Z5A==, tarball: https://cdn.zenithpayments.support/zp-shared/hono-app-0.11.1.tgz}
+    version: 0.11.1
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
       '@hono/zod-openapi': ^1.6.3
-      '@zp-shared/errors': ^0.1.1
-      '@zp-shared/observability': ^0.9.0 || ^0.10.0 || ^0.11.0 || ^0.12.0
+      '@zp-shared/errors': ^0.1.3
+      '@zp-shared/headers': ^0.2.0
+      '@zp-shared/observability': ^0.16.0
       hono: '>=4.13.7'
       hono-problem-details: ^0.10.1 || ^0.11.0 || ^0.12.0
       jose: ^6.2.14
@@ -2069,17 +2078,18 @@ packages:
       jose:
         optional: true
 
-  '@zp-shared/observability@https://cdn.zenithpayments.support/zp-shared/observability-0.12.0.tgz':
-    resolution: {integrity: sha512-dwsKxEotdLIo7kmA7zjN2r0tTjL5k0zyAcv0bKTyhlAFbmXNIkD2hJuatgoq7kOp72AccNYuRbvuq15byD8S7Q==, tarball: https://cdn.zenithpayments.support/zp-shared/observability-0.12.0.tgz}
-    version: 0.12.0
+  '@zp-shared/observability@https://cdn.zenithpayments.support/zp-shared/observability-0.16.1.tgz':
+    resolution: {integrity: sha512-ZTu7RtSWM4e1T6cl5rb+neV7HvmcphUBq+emGVlD5pSTVDXO8CweXgGC4/0M2VJPnxB/ngEdehy4ub0PC7Y2aA==, tarball: https://cdn.zenithpayments.support/zp-shared/observability-0.16.1.tgz}
+    version: 0.16.1
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
+      '@zp-shared/headers': ^0.2.0
       hono: ^4.13.7
 
-  '@zp-shared/rpc@https://cdn.zenithpayments.support/zp-shared/rpc-0.7.3.tgz':
-    resolution: {integrity: sha512-GpxAbP0q3tsbcIHwVMTjGq9orX9v32XUXqmpkPN6BNQWDVSkemTj2+V+8fMJa5/l04kH6UuLdIP/ncYNOTlZ0w==, tarball: https://cdn.zenithpayments.support/zp-shared/rpc-0.7.3.tgz}
-    version: 0.7.3
+  '@zp-shared/rpc@https://cdn.zenithpayments.support/zp-shared/rpc-0.11.0.tgz':
+    resolution: {integrity: sha512-EVjkZ3mSm/KIjp/t9MoZrwk6EaanSC2ZQSlFk1NEYivf3dAhGeWLYun/EOPUPHQaqyoNlCusWlagsHey4oAntQ==, tarball: https://cdn.zenithpayments.support/zp-shared/rpc-0.11.0.tgz}
+    version: 0.11.0
     engines: {node: '>=22'}
 
   accepts@2.0.0:
@@ -5556,25 +5566,29 @@ snapshots:
 
   '@workflow/serde@4.1.0': {}
 
-  '@zp-shared/errors@https://cdn.zenithpayments.support/zp-shared/errors-0.1.2.tgz(hono-problem-details@0.12.3(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.16)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.16)':
+  '@zp-shared/errors@https://cdn.zenithpayments.support/zp-shared/errors-0.1.3.tgz(hono-problem-details@0.12.3(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.16)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.16)':
     dependencies:
       hono: 4.13.16
       hono-problem-details: 0.12.3(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.16)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7)
 
-  '@zp-shared/hono-app@https://cdn.zenithpayments.support/zp-shared/hono-app-0.7.4.tgz(@zp-shared/errors@https://cdn.zenithpayments.support/zp-shared/errors-0.1.2.tgz(hono-problem-details@0.12.3(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.16)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.16))(@zp-shared/observability@https://cdn.zenithpayments.support/zp-shared/observability-0.12.0.tgz(hono@4.13.16))(hono-problem-details@0.12.3(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.16)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.16)(jose@6.2.14)':
+  '@zp-shared/headers@https://cdn.zenithpayments.support/zp-shared/headers-0.2.0.tgz': {}
+
+  '@zp-shared/hono-app@https://cdn.zenithpayments.support/zp-shared/hono-app-0.11.1.tgz(@zp-shared/errors@https://cdn.zenithpayments.support/zp-shared/errors-0.1.3.tgz(hono-problem-details@0.12.3(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.16)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.16))(@zp-shared/headers@https://cdn.zenithpayments.support/zp-shared/headers-0.2.0.tgz)(@zp-shared/observability@https://cdn.zenithpayments.support/zp-shared/observability-0.16.1.tgz(@zp-shared/headers@https://cdn.zenithpayments.support/zp-shared/headers-0.2.0.tgz)(hono@4.13.16))(hono-problem-details@0.12.3(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.16)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.16)(jose@6.2.14)':
     dependencies:
-      '@zp-shared/errors': https://cdn.zenithpayments.support/zp-shared/errors-0.1.2.tgz(hono-problem-details@0.12.3(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.16)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.16)
-      '@zp-shared/observability': https://cdn.zenithpayments.support/zp-shared/observability-0.12.0.tgz(hono@4.13.16)
+      '@zp-shared/errors': https://cdn.zenithpayments.support/zp-shared/errors-0.1.3.tgz(hono-problem-details@0.12.3(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.16)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.16)
+      '@zp-shared/headers': https://cdn.zenithpayments.support/zp-shared/headers-0.2.0.tgz
+      '@zp-shared/observability': https://cdn.zenithpayments.support/zp-shared/observability-0.16.1.tgz(@zp-shared/headers@https://cdn.zenithpayments.support/zp-shared/headers-0.2.0.tgz)(hono@4.13.16)
       hono: 4.13.16
       hono-problem-details: 0.12.3(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.16)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7)
     optionalDependencies:
       jose: 6.2.14
 
-  '@zp-shared/observability@https://cdn.zenithpayments.support/zp-shared/observability-0.12.0.tgz(hono@4.13.16)':
+  '@zp-shared/observability@https://cdn.zenithpayments.support/zp-shared/observability-0.16.1.tgz(@zp-shared/headers@https://cdn.zenithpayments.support/zp-shared/headers-0.2.0.tgz)(hono@4.13.16)':
     dependencies:
+      '@zp-shared/headers': https://cdn.zenithpayments.support/zp-shared/headers-0.2.0.tgz
       hono: 4.13.16
 
-  '@zp-shared/rpc@https://cdn.zenithpayments.support/zp-shared/rpc-0.7.3.tgz': {}
+  '@zp-shared/rpc@https://cdn.zenithpayments.support/zp-shared/rpc-0.11.0.tgz': {}
 
   accepts@2.0.0:
     dependencies:

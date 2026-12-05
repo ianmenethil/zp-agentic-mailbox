@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { ZP_HEADERS } from "@zp-shared/headers";
 import { createRequestIdMiddleware } from "@zp-shared/hono-app/request-id";
 import { Hono } from "hono";
 
-const HEADER = "x-zp-request-id";
+const HEADER = ZP_HEADERS.requestId;
 
 function buildApp() {
 	const app = new Hono<{ Variables: { requestId: string } }>();

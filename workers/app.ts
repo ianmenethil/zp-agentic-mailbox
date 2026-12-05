@@ -49,6 +49,8 @@ const app = createZpApp<{ Bindings: Env }>({
 			shouldLog: (method) => method !== "GET" && method !== "HEAD" && method !== "OPTIONS",
 		},
 	},
+	// Browsers reach this Worker on `mail.zenithpayments.support`, so it makes its own id and never trusts one a visitor sends.
+	requestId: { reuseInboundId: false },
 	problems: { typeBase: "https://mail.zenithpayments.support/problems" },
 });
 

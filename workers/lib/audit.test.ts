@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { afterEach, describe, it, mock } from "node:test";
+import { ZP_HEADERS } from "@zp-shared/headers";
 import { createZpApp } from "@zp-shared/hono-app";
 import { app as mailboxApi } from "../index";
 import { captureLogLines, linesOf } from "../test-support/capture-console";
@@ -86,7 +87,7 @@ describe("audit of mailbox and folder changes", () => {
 		assert.equal(entry.actor.user.uid, "user-123");
 		assert.equal(entry.src_endpoint.ip, "203.0.113.9");
 		assert.equal(entry.http_request.url.path, "/api/v1/mailboxes/:mailboxId");
-		assert.equal(entry.metadata.correlation_uid, res.headers.get("x-zp-request-id"));
+		assert.equal(entry.metadata.correlation_uid, res.headers.get(ZP_HEADERS.requestId));
 		assert.deepEqual(entry.resources, [{ type: "mailbox", uid: createHash("sha256").update(ADDRESS).digest("hex") }]);
 		assert.deepEqual(entry.unmapped, { forwarding_enabled: true });
 	});
