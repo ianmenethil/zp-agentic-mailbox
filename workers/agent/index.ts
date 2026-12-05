@@ -10,7 +10,7 @@ import {
 	stepCountIs,
 } from "ai";
 import { createLogger, type RequestLogFields } from "@zp-shared/observability";
-import { createWorkersAI } from "workers-ai-provider";
+import { createAI } from "agents/models/ai-sdk";
 import { z } from "zod";
 import type { EmailFull, EmailMetadata } from "../lib/schemas";
 import { verifyDraft, isPromptInjection } from "../lib/ai";
@@ -273,6 +273,9 @@ function createEmailTools(env: Env, mailboxId: string) {
 	};
 }
 
+// Prompts and replies carry mail bodies, so the AI Gateway must not store them in its log.
+const createModels = (env: Env) => createAI({ binding: env.AI, collectLog: false });
+
 // Use `any` for the Env generic to avoid type conflicts between the custom
 // SEND_EMAIL binding shape and the AIChatAgent constraint.  The actual env
 // is fully typed inside the tools via the closure.
@@ -280,7 +283,7 @@ export class EmailAgent extends AIChatAgent<any> {
 	async onChatMessage(onFinish: any) {
 		const env = this.env as Env;
 		const mailboxId = this.name;
-		const workersai = createWorkersAI({ binding: env.AI });
+		const workersai = createModels(env);
 		const tools = createEmailTools(env, mailboxId);
 		const systemPrompt = await getSystemPrompt(env, mailboxId);
 
@@ -339,7 +342,7 @@ export class EmailAgent extends AIChatAgent<any> {
 	}) {
 		const env = this.env as Env;
 		const log = logger.with({ "zp.email_id": emailData.emailId });
-		const workersai = createWorkersAI({ binding: env.AI });
+		const workersai = createModels(env);
 		const tools = createEmailTools(env, emailData.mailboxId);
 		const systemPrompt = await getSystemPrompt(env, emailData.mailboxId);
 
