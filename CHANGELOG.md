@@ -2,6 +2,9 @@
 
 Notable changes, newest first. Each entry is dated by its commit.
 
+## 2026-12-05
+- The Worker moved to the `zp-*` header names: `@zp-shared/hono-app` 0.11.1, `@zp-shared/observability` 0.16.1, `@zp-shared/errors` 0.1.3, `@zp-shared/rpc` 0.11.0 and the new `@zp-shared/headers` 0.2.0. Every response carries `zp-request-id` only, and the Worker always makes its own request id because browsers reach it; the mailer's RPC contract is unchanged.
+
 ## 2026-11-28
 - The Worker moved from `@zp-shared/logger` and `loglayer` to `@zp-shared/observability` 0.12.0 and `@zp-shared/hono-app` 0.7.4 (and `@zp-shared/rpc` 0.7.3), so it logs, traces, reports errors and audits like the other Zenith Workers, and one log viewer shows them all.
 - The root app is built with `createZpApp`. The Access check still runs after it, but its 403 and 500 answers are now problem JSON instead of plain text. Every request line is `zp.http.request` with OpenTelemetry field names; the old `http_request` entry and its `trace_id`, `req.*` and `resp.*` fields are gone, and the request's trace span carries the request id, route, status code and address.
