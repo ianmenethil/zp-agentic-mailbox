@@ -294,6 +294,9 @@ export async function toolUpdateDraft(
 	if (!oldDraft) {
 		return { error: "Draft not found" };
 	}
+	if (oldDraft.folder_id !== Folders.DRAFT) {
+		return { error: "Cannot update: email is not a draft" };
+	}
 
 	// Verify the body BEFORE deleting the old draft to prevent data loss
 	const newDraftId = crypto.randomUUID();

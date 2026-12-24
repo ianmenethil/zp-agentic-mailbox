@@ -4,6 +4,7 @@ import { afterEach, describe, it, mock } from "node:test";
 import { ZP_HEADERS } from "@zp-shared/headers";
 import { createZpApp } from "@zp-shared/hono-app";
 import { app as mailboxApi } from "../index";
+import { toolUpdateDraft } from "./tools";
 import { captureLogLines, linesOf } from "../test-support/capture-console";
 import type { Env } from "../types";
 
@@ -128,5 +129,54 @@ describe("audit of mailbox and folder changes", () => {
 		assert.equal(failures.length, 1);
 		assert.equal(failures[0]?.level, "error");
 		assert.equal(failures[0]?.["zp.audit.operation"], "mailbox.settings.update");
+	});
+});
+
+describe("replacing a draft never deletes another message", () => {
+	afterEach(() => mock.restoreAll());
+
+	/** The mailbox of `makeEnv`, holding one message `m1` in the given folder, with its delete and create calls recorded. */
+	function envWithMessage(folder_id: string) {
+		const { env } = makeEnv();
+		const deleteEmail = mock.fn(async () => []);
+		const createEmail = mock.fn(async () => undefined);
+		const stub = env.MAILBOX.get(env.MAILBOX.idFromName(ADDRESS));
+		Object.assign(stub, { getEmail: async (id: string) => (id === "m1" ? { id, folder_id, body: "" } : null), deleteEmail, createEmail });
+		return { env, deleteEmail, createEmail };
+	}
+
+	const save = (env: Env, draft_id: string) => request(env, `/api/v1/mailboxes/${ADDRESS}/drafts`, "POST", { body: "text", draft_id });
+
+	it("refuses to save a draft over a message that is not a draft", async () => {
+		captureLogLines();
+		const { env, deleteEmail, createEmail } = envWithMessage("inbox");
+
+		const res = await save(env, "m1");
+
+		assert.equal(res.status, 409);
+		assert.equal(deleteEmail.mock.callCount(), 0);
+		assert.equal(createEmail.mock.callCount(), 0);
+	});
+
+	it("replaces a draft, and saves a new one when the old draft is gone", async () => {
+		captureLogLines();
+		const existing = envWithMessage("draft");
+		const gone = envWithMessage("draft");
+
+		assert.equal((await save(existing.env, "m1")).status, 201);
+		assert.equal((await save(gone.env, "removed")).status, 201);
+
+		assert.deepEqual(existing.deleteEmail.mock.calls.map((call) => call.arguments), [["m1"]]);
+		assert.equal(gone.createEmail.mock.callCount(), 1);
+	});
+
+	it("refuses to update a message that is not a draft through the draft tool", async () => {
+		captureLogLines();
+		const { env, deleteEmail } = envWithMessage("inbox");
+
+		const outcome = await toolUpdateDraft(env, ADDRESS, { draftId: "m1", bodyHtml: "<p>new</p>" });
+
+		assert.ok("error" in outcome);
+		assert.equal(deleteEmail.mock.callCount(), 0);
 	});
 });

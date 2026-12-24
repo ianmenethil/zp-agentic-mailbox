@@ -228,7 +228,11 @@ app.post("/api/v1/mailboxes/:mailboxId/drafts", async (c: AppContext) => {
 	const mailboxId = c.req.param("mailboxId")!;
 	const { to, cc, bcc, subject, body, in_reply_to, thread_id, draft_id } = DraftBody.parse(await c.req.json());
 	const stub = c.var.mailboxStub;
-	if (draft_id) await stub.deleteEmail(draft_id); // not atomic — create-then-delete would be safer
+	if (draft_id) {
+		const replaced = await stub.getEmail(draft_id);
+		if (replaced && replaced.folder_id !== Folders.DRAFT) return c.json({ error: "Cannot save: email is not a draft" }, 409);
+		await stub.deleteEmail(draft_id); // not atomic — create-then-delete would be safer
+	}
 	const messageId = crypto.randomUUID();
 	const now = new Date().toISOString();
 	await stub.createEmail(Folders.DRAFT, {

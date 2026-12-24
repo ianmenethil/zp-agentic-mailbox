@@ -2,6 +2,9 @@
 
 Notable changes, newest first. Each entry is dated by its commit.
 
+## 2026-12-24
+- Saving or updating a draft no longer deletes a message that is not a draft.
+
 ## 2026-12-06
 - Dependencies updated to their latest releases, including `agents` 0.34.1, `ai` 7.1, TipTap 3.35.1, `@modelcontextprotocol/sdk` 1.32.2 and wrangler 4.171. `@modelcontextprotocol/server` 2.4.0 is now listed, because `agents/mcp` needs it. The AI agent uses `createAI` from `agents/models/ai-sdk` in place of the deprecated `workers-ai-provider`, with the AI Gateway log turned off. TypeScript stays on 6.0.3 and `hono-problem-details` on 0.12.4, because `typescript-eslint` and the shared packages do not support the newer releases yet.
 
