@@ -2,6 +2,9 @@
 
 Notable changes, newest first. Each entry is dated by its commit.
 
+## 2026-12-28
+- The Zenith packages `@zp-web/http` 1.1.0 and `@zp-worker/rpc` 1.5.0 replace the earlier releases.
+
 ## 2026-12-27
 - `pnpm mail` manages the mailboxes from a terminal: latest, search, read, download, delete to Trash, or delete for good after a typed confirmation.
 - The project moved from Wrangler to Cloudflare's `cf` CLI: the config is `cloudflare.config.ts`, types come from `cf workers types`, `pnpm deploy` runs `cf deploy --prebuilt`, and the Cloudflare Vite plugin is 2.x. `wrangler.jsonc` and the `wrangler` dependency are removed.
