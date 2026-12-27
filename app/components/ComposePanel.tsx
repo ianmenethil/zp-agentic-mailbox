@@ -6,7 +6,7 @@ import { Banner, Button, Input } from "@cloudflare/kumo";
 import { FloppyDiskIcon, PaperPlaneTiltIcon, XIcon } from "@phosphor-icons/react";
 import { useParams } from "react-router";
 import { useComposeForm } from "~/hooks/useComposeForm";
-import RichTextEditor from "./RichTextEditor";
+import RichTextEditor from "./LazyRichTextEditor";
 
 export default function ComposePanel() {
 	const { mailboxId, folder } = useParams<{

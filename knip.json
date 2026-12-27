@@ -9,9 +9,6 @@
     "workers/**/*.{ts,tsx}",
     "shared/**/*.{ts,tsx}"
   ],
-  "ignoreDependencies": [
-    "cloudflare"
-  ],
   "ignoreExportsUsedInFile": true,
   "includeEntryExports": true,
   "rules": {
