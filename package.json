@@ -53,9 +53,11 @@
 		"test:rpc-policy": "tsx --test workers/lib/rpc-send-policy.test.ts",
 		"test:email-mailer": "tsx --test workers/entrypoints/email-mailer.entrypoint.test.ts",
 		"test:rpc": "tsx --test workers/lib/rpc-send-policy.test.ts workers/lib/rpc-sent-mailbox.test.ts workers/lib/request-id.test.ts workers/entrypoints/email-mailer.entrypoint.test.ts",
-		"test:observability": "tsx --import ./workers/test-support/register-cloudflare-workers-stub.mjs --test workers/mcp/observed-tool.test.ts workers/lib/audit.test.ts workers/lib/inbound-email.test.ts",
+		"mail": "tsx scripts/mail.ts",
+    "test:mail": "tsx --test scripts/mail-commands.test.ts",
+    "test:observability": "tsx --import ./workers/test-support/register-cloudflare-workers-stub.mjs --test workers/mcp/observed-tool.test.ts workers/lib/audit.test.ts workers/lib/inbound-email.test.ts",
 		"prepare": "lefthook install",
-		"check": "pnpm install --frozen-lockfile && pnpm run test:rpc && pnpm run test:observability && pnpm run typecheck && pnpm run lint && pnpm run knip && pnpm run jscpd && pnpm run build && pnpm run check:observability"
+		"check": "pnpm install --frozen-lockfile && pnpm run test:rpc && pnpm run test:observability && pnpm run test:mail && pnpm run typecheck && pnpm run lint && pnpm run knip && pnpm run jscpd && pnpm run build && pnpm run check:observability"
 	},
 	"dependencies": {
 		"@ai-sdk/react": "^4.0.216",

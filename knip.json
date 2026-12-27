@@ -2,14 +2,17 @@
   "$schema": "https://unpkg.com/knip@5/overview/configuration-schema.json",
   "entry": [
     "workers/index.ts",
-    "workers/**/*.test.ts"
+    "workers/**/*.test.ts",
+    "scripts/**/*.test.ts"
   ],
   "project": [
     "app/**/*.{ts,tsx,css}",
     "workers/**/*.{ts,tsx}",
-    "shared/**/*.{ts,tsx}"
+    "shared/**/*.{ts,tsx}",
+    "scripts/**/*.ts"
   ],
   "ignoreExportsUsedInFile": true,
+  "ignoreBinaries": ["cloudflared"],
   "includeEntryExports": true,
   "rules": {
     "files": "error",

@@ -67,7 +67,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["*.{ts,js,mjs,cjs}", "workers/**/*.test.ts"],
+    files: ["*.{ts,js,mjs,cjs}", "workers/**/*.test.ts", "scripts/**/*.ts"],
     languageOptions: {
       globals: {
         ...globals.node,

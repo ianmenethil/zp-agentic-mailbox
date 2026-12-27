@@ -10,6 +10,8 @@ pre-push:
       run: pnpm run test:rpc
     test-observability:
       run: pnpm run test:observability
+    test-mail:
+      run: pnpm run test:mail
     typecheck:
       run: pnpm run typecheck
     lint:
