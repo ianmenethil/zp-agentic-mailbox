@@ -79,6 +79,23 @@ pnpm run deploy
 
 Any user who passes the shared Cloudflare Access policy can access all mailboxes in this app by design. This includes the MCP server at `/mcp` -- external AI tools (Claude Code, Cursor, etc.) connected via MCP can operate on any mailbox by passing a `mailboxId` parameter. There is no per-mailbox authorization; the Cloudflare Access policy is the single trust boundary.
 
+## Mail from the command line
+
+`pnpm mail` reads and manages the deployed mailboxes through the app's API. It needs [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/tutorials/cli/) on the PATH and the same Access sign-in as the browser; the first command opens it.
+
+```bash
+pnpm mail latest                      # newest mail in inbox@
+pnpm mail search invoice              # or --from / --subject
+pnpm mail read <id>
+pnpm mail download <id>               # body and attachments, into Downloads/mail
+pnpm mail delete <id>                 # to Trash
+pnpm mail delete <id> --forever       # for good, after you type yes
+pnpm mail mailboxes                   # then add --mailbox <address>
+pnpm mail help
+```
+
+The downloaded `message.html` is the sender's HTML as received: do not open one from a sender you don't trust in a browser.
+
 ## Private transactional send (RPC)
 
 Other Cloudflare Workers can send outbound mail through this Worker **without** calling the public HTTP API or passing a Cloudflare Access JWT. Auth and similar consumers use a **service binding** to the `EmailMailerEntrypoint` entrypoint, which validates the `from` address and sends via the `send_email` binding (`env.EMAIL`).
