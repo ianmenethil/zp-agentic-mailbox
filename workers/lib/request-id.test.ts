@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { ZP_HEADERS } from "@zp-shared/headers";
-import { createRequestIdMiddleware } from "@zp-shared/hono-app/request-id";
+import { ZP_HEADERS } from "@zp-web/http";
+import { createRequestIdMiddleware } from "@zp-worker/app/request-id";
 import { Hono } from "hono";
 
 const HEADER = ZP_HEADERS.requestId;

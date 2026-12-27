@@ -1,4 +1,4 @@
-// Preload for `node --test` runs that import `@zp-shared/observability/mcp` or `/tracing`: Node cannot resolve the Workers-only
+// Preload for `node --test` runs that import `@zp-worker/telemetry/mcp` or `/tracing`: Node cannot resolve the Workers-only
 // `cloudflare:workers` module they import for `tracing`, so a resolve hook points it at a stub with the same shape
 // (`tracing.enterSpan`, `tracing.getActiveSpan`) whose spans are never traced. Used as `tsx --import <this file> --test ...`.
 import { registerHooks } from "node:module";

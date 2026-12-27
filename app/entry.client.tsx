@@ -1,7 +1,7 @@
 import { startTransition, StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { HydratedRouter } from "react-router/dom";
-import { installBrowserErrorReporter, reportBrowserError } from "@zp-shared/observability/browser";
+import { installBrowserErrorReporter, reportBrowserError } from "@zp-worker/telemetry/browser";
 import { CLIENT_ERRORS_PATH, CLIENT_ERROR_SURFACE } from "../shared/client-errors";
 
 // The page sits behind Cloudflare Access, so the report must carry its cookie.

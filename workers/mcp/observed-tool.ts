@@ -9,8 +9,8 @@ import type { McpServer, ToolCallback } from "@modelcontextprotocol/sdk/server/m
 import type { RequestHandlerExtra } from "@modelcontextprotocol/sdk/shared/protocol.js";
 import type { CallToolResult, ServerNotification, ServerRequest } from "@modelcontextprotocol/sdk/types.js";
 import type { ZodRawShapeCompat } from "@modelcontextprotocol/sdk/server/zod-compat.js";
-import { createLogger } from "@zp-shared/observability";
-import { observeMcpRequest, type McpLogFields } from "@zp-shared/observability/mcp";
+import { createLogger } from "@zp-worker/telemetry";
+import { observeMcpRequest, type McpLogFields } from "@zp-worker/telemetry/mcp";
 
 const logger = createLogger<McpLogFields>({ "zp.component": "mailbox.mcp" });
 

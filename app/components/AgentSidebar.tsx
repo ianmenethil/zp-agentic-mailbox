@@ -4,7 +4,7 @@
 
 import { Loader } from "@cloudflare/kumo";
 import { PlugsIcon, RobotIcon } from "@phosphor-icons/react";
-import { reportBrowserError } from "@zp-shared/observability/browser";
+import { reportBrowserError } from "@zp-worker/telemetry/browser";
 import { useEffect, useState } from "react";
 import MCPPanel from "./MCPPanel";
 

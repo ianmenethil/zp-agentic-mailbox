@@ -3,11 +3,11 @@
 //     https://opensource.org/licenses/Apache-2.0
 
 import { routeAgentRequest } from "agents";
-import { createZpApp } from "@zp-shared/hono-app";
-import { createCloudflareAccessMiddleware } from "@zp-shared/hono-app/cloudflare-access";
-import { configureLogger } from "@zp-shared/observability";
-import { handleClientErrors } from "@zp-shared/observability/client-errors/server";
-import { setActiveSpanAttributes } from "@zp-shared/observability/tracing";
+import { createZpApp } from "@zp-worker/app";
+import { createCloudflareAccessMiddleware } from "@zp-worker/app/cloudflare-access";
+import { configureLogger } from "@zp-worker/telemetry";
+import { handleClientErrors } from "@zp-worker/telemetry/client-errors/server";
+import { setActiveSpanAttributes } from "@zp-worker/telemetry/tracing";
 import {
 	RouterContextProvider,
 	createContext,

@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
-import { zpObservabilityConsoleBan } from "@zp-shared/observability/eslint";
+import { zpObservabilityConsoleBan } from "@zp-worker/telemetry/eslint";
 
 export default tseslint.config(
   {

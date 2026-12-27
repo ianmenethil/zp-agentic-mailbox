@@ -4,8 +4,8 @@ import type {
 	EmailRpcSendData,
 	RpcCallContext,
 	RpcResult,
-} from "@zp-shared/rpc";
-import { createLogger, ZP_REQUEST_ID, type RequestLogFields } from "@zp-shared/observability";
+} from "@zp-worker/rpc";
+import { createLogger, ZP_REQUEST_ID, type RequestLogFields } from "@zp-worker/telemetry";
 import { Folders } from "../../shared/folders";
 import { EVENTS } from "../lib/log";
 import { sendEmail } from "../email-sender";

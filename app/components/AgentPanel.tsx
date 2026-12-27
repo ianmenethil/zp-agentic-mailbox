@@ -18,7 +18,7 @@ import {
 	StopIcon,
 	PencilSimpleIcon,
 } from "@phosphor-icons/react";
-import { reportBrowserError } from "@zp-shared/observability/browser";
+import { reportBrowserError } from "@zp-worker/telemetry/browser";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
 import Markdown from "react-markdown";

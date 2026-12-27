@@ -5,7 +5,7 @@
 	"main": "./workers/app.ts",
 	"workers_dev": true,
 	"preview_urls": true,
-	// The standard block of `@zp-shared/observability/wrangler`, checked by `pnpm run check:observability`.
+	// The standard block of `@zp-worker/telemetry/wrangler`, checked by `pnpm run check:observability`.
 	// `invocation_logs` is off: Cloudflare's per-call lines (`MailboxDO.jsrpc`, `EmailMailerEntrypoint.jsrpc`, one per inbound mail) are not events. The Worker logs its own events through `createLogger`.
 	"observability": {
 		"enabled": true,

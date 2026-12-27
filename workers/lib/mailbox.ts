@@ -7,7 +7,7 @@
  * Checks if the mailbox exists in R2, then instantiates the DO stub
  * and attaches it to the Hono context (`c.var.mailboxStub`).
  */
-import type { LoggerVariables } from "@zp-shared/observability";
+import type { LoggerVariables } from "@zp-worker/telemetry";
 import { createMiddleware } from "hono/factory";
 import type { MailboxDO } from "../durableObject";
 import type { Env } from "../types";

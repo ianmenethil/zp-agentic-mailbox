@@ -10,7 +10,7 @@
  * See: https://developers.cloudflare.com/email-service/api/send-emails/workers-api/
  */
 
-import type { EmailAddress } from "@zp-shared/rpc";
+import type { EmailAddress } from "@zp-worker/rpc";
 
 /**
  * The binding takes a bare address or `{ email, name? }`. Leave `name` off

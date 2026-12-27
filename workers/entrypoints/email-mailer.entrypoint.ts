@@ -5,7 +5,7 @@ import type {
 	EmailRpcSendData,
 	RpcCallContext,
 	RpcResult,
-} from "@zp-shared/rpc";
+} from "@zp-worker/rpc";
 import type { Env } from "../types";
 import { handleRpcSend } from "./email-mailer.handler";
 

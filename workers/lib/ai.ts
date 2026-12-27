@@ -9,7 +9,7 @@
  * - verifyDraft: reviews draft email bodies and removes agent/system artifacts.
  */
 
-import { createLogger, type RequestLogFields } from "@zp-shared/observability";
+import { createLogger, type RequestLogFields } from "@zp-worker/telemetry";
 import { stripHtmlToText, textToHtml } from "./email-helpers";
 import { EVENTS } from "./log";
 

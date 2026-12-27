@@ -5,7 +5,7 @@
 import { type Context, Hono } from "hono";
 import { cors } from "hono/cors";
 import PostalMime from "postal-mime";
-import { createLogger, ZP_REQUEST_ID, type Logger, type RequestLogFields } from "@zp-shared/observability";
+import { createLogger, ZP_REQUEST_ID, type Logger, type RequestLogFields } from "@zp-worker/telemetry";
 import { z } from "zod";
 import { sendEmail } from "./email-sender";
 import { auditRouteChange, forwardingEnabled, recordMailboxAudit, SYSTEM_ACTOR } from "./lib/audit";

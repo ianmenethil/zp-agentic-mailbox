@@ -9,7 +9,7 @@ import {
 	convertToModelMessages,
 	stepCountIs,
 } from "ai";
-import { createLogger, type RequestLogFields } from "@zp-shared/observability";
+import { createLogger, type RequestLogFields } from "@zp-worker/telemetry";
 import { createAI } from "agents/models/ai-sdk";
 import { z } from "zod";
 import type { EmailFull, EmailMetadata } from "../lib/schemas";

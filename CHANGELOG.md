@@ -3,6 +3,7 @@
 Notable changes, newest first. Each entry is dated by its commit.
 
 ## 2026-12-27
+- The Worker moved to the current Zenith packages, installed by version from the CDN registry: `@zp-worker/app` 1.1.0, `@zp-worker/telemetry` 1.1.0, `@zp-worker/rpc` 1.4.0 and `@zp-web/http` 1.0.0. In the request log, `zp.client_asn`, `zp.client_as_organization` and `zp.session_id` are now `client.as.number`, `client.as.organization` and `session.id`; the `error.type` of a failed MCP tool result is `_OTHER` instead of `tool_error`; headers and query parameters whose names look like credentials are masked.
 - Dependencies updated, including `agents` 0.38.1, `@cloudflare/ai-chat` 0.12.7 and wrangler 4.177. The chat agent's stored data is migrated in place on its first start after deploy, and a rollback to the earlier `agents` release is not supported.
 
 ## 2026-12-24

@@ -14,7 +14,7 @@
  * are reused directly — this module covers the remaining shared operations.
  */
 
-import { createLogger, type RequestLogFields } from "@zp-shared/observability";
+import { createLogger, type RequestLogFields } from "@zp-worker/telemetry";
 import { EVENTS } from "./log";
 import type { EmailFull } from "./schemas";
 import {

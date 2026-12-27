@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { afterEach, describe, it, mock } from "node:test";
-import { ZP_HEADERS } from "@zp-shared/headers";
-import { createZpApp } from "@zp-shared/hono-app";
+import { ZP_HEADERS } from "@zp-web/http";
+import { createZpApp } from "@zp-worker/app";
 import { app as mailboxApi } from "../index";
 import { toolUpdateDraft } from "./tools";
 import { captureLogLines, linesOf } from "../test-support/capture-console";

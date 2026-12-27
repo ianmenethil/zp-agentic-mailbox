@@ -3,18 +3,18 @@
  * @description
  * Only mailbox and folder changes are audited: creating, deleting or changing a mailbox (its settings include forwarding) and creating,
  * renaming or deleting a folder. Sending, replying, forwarding, deleting or moving a message is not; those are ordinary log lines.
- * Entries go to the `zp_audit` table of the shared `zp-telemetry` database (`AUDIT_DB`) through `@zp-shared/observability/audit`;
+ * Entries go to the `zp_audit` table of the shared `zp-telemetry` database (`AUDIT_DB`) through `@zp-worker/telemetry/audit`;
  * that table belongs to ZP-Apex-Redirector's `telemetry-db/`, and other Workers prune it.
  * An entry never holds a mail address, subject or body: a mailbox is named by its Durable Object id and the request path by its route pattern.
  */
-import type { Logger } from "@zp-shared/observability";
+import type { Logger } from "@zp-worker/telemetry";
 import {
 	buildAuditEntry,
 	createD1AuditStore,
 	recordAudit,
 	type AuditActivity,
 	type AuditLogFields,
-} from "@zp-shared/observability/audit";
+} from "@zp-worker/telemetry/audit";
 import type { Context } from "hono";
 import { routePath } from "hono/route";
 import { decodeJwt } from "jose";

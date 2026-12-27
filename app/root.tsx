@@ -12,7 +12,7 @@ import {
 } from "@cloudflare/kumo";
 import { WarningIcon } from "@phosphor-icons/react";
 import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { reportBrowserError } from "@zp-shared/observability/browser";
+import { reportBrowserError } from "@zp-worker/telemetry/browser";
 import { forwardRef, useState } from "react";
 import {
 	isRouteErrorResponse,

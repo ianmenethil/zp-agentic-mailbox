@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it, mock } from "node:test";
-import type { EmailMessage } from "@zp-shared/rpc";
+import type { EmailMessage } from "@zp-worker/rpc";
 import { captureLogLines, linesOf } from "../test-support/capture-console";
 import type { Env } from "../types";
 import { handleRpcSend } from "./email-mailer.handler";

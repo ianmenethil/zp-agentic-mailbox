@@ -5,7 +5,7 @@
 import type { EntryContext, RouterContextProvider } from "react-router";
 import { ServerRouter } from "react-router";
 import { isbot } from "isbot";
-import { createLogger, type RequestLogFields } from "@zp-shared/observability";
+import { createLogger, type RequestLogFields } from "@zp-worker/telemetry";
 import { renderToReadableStream } from "react-dom/server";
 import { EVENTS } from "../workers/lib/log";
 

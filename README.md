@@ -97,10 +97,10 @@ Other Cloudflare Workers can send outbound mail through this Worker **without** 
 ]
 ```
 
-Call from the consumer with `@zp-shared/emails/send`:
+Call from the consumer with `@zp/email/send`:
 
 ```ts
-import { sendEmail, rpcTransport } from "@zp-shared/emails/send";
+import { sendEmail, rpcTransport } from "@zp/email/send";
 
 await sendEmail(
   { to, from, subject, html, text },
