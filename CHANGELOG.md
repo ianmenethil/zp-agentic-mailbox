@@ -2,6 +2,9 @@
 
 Notable changes, newest first. Each entry is dated by its commit.
 
+## 2026-12-27
+- Dependencies updated, including `agents` 0.38.1, `@cloudflare/ai-chat` 0.12.7 and wrangler 4.177. The chat agent's stored data is migrated in place on its first start after deploy, and a rollback to the earlier `agents` release is not supported.
+
 ## 2026-12-24
 - Saving or updating a draft no longer deletes a message that is not a draft.
 
