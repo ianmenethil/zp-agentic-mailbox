@@ -22,7 +22,7 @@ Architecture: Browser (React SPA + Agent panel) → Hono Worker (API + SSR, `wor
 - `pnpm test:rpc` — runs the RPC test files via Node's native test runner through `tsx --test` (`rpc-send-policy`, `rpc-sent-mailbox`, `request-id`, `email-mailer`). **Not Vitest** — no Vitest config exists.
 - `pnpm test:observability` — runs the MCP, audit and inbound-email tests the same way, with `workers/test-support/register-cloudflare-workers-stub.mjs` preloaded: Node cannot resolve `cloudflare:workers`, which `@zp-worker/telemetry/mcp` imports for `tracing`, so a resolve hook points it at a stub whose spans are never traced.
 - `pnpm check:observability` — `zp-check-observability --browser-errors --no-invocation-logs cloudflare.config.ts`: fails unless `cloudflare.config.ts` has the standard observability block with `invocationLogs` explicitly `false`, `version_metadata` and a `ratelimits` entry.
-- `pnpm check` — the full gate: frozen-lockfile install → `test:rpc` → `test:observability` → `typecheck` → `lint` → `knip` → `jscpd` → `build` → `check:observability`. This is what `lefthook` runs on pre-push.
+- `pnpm check` — the full gate: frozen-lockfile install → `test:rpc` → `test:observability` → `typecheck` → `lint` → `knip` → `jscpd` → `build` → `check:observability`. This is what `lefthook` runs on pre-push. The push is also refused when one of our `@zp*` packages is behind.
 - `pnpm build` / `pnpm deploy` (`build && cf deploy --prebuilt`) / `pnpm preview`. The Cloudflare config is `cloudflare.config.ts` (the `cf` CLI and the Cloudflare Vite plugin 2.0); the build writes `.cloudflare/output`. Cloudflare Workers Builds is connected to the GitHub repo, so a push starts a build there.
 
 ## Durable Objects (`workers/`)

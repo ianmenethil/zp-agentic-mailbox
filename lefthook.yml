@@ -22,6 +22,9 @@ pre-push:
       run: pnpm run build
     check-observability:
       run: pnpm run check:observability
+    our-packages:
+      run: pnpm outdated -r "@zp*/*"
+      fail_text: 'Our packages are behind. Run: pnpm update -r --latest "@zp*/*", then the checks, and commit.'
 
 pre-commit:
   parallel: true
