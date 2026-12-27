@@ -7,7 +7,7 @@
     "**/dist/**",
     "**/.react-router/**",
     "**/.wrangler/**",
-    "**/worker-configuration.d.ts",
+    "**/.cloudflare/**",
     "**/*.json",
     "**/*.yaml",
     "**/*.yml",

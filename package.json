@@ -40,8 +40,8 @@
 	},
 	"scripts": {
 		"build": "react-router build",
-		"cf-typegen": "wrangler types --strict-vars=false",
-		"deploy": "pnpm run build && wrangler deploy",
+		"cf-typegen": "cf workers types",
+		"deploy": "pnpm run build && cf deploy --prebuilt",
 		"dev": "react-router dev",
 		"preview": "pnpm run build && vite preview",
 		"typecheck": "pnpm run cf-typegen && react-router typegen && tsc -b",
@@ -49,7 +49,7 @@
 		"lint:fix": "eslint . --fix",
 		"knip": "knip",
 		"jscpd": "jscpd .",
-		"check:observability": "zp-check-observability --browser-errors --no-invocation-logs wrangler.jsonc",
+		"check:observability": "zp-check-observability --browser-errors --no-invocation-logs cloudflare.config.ts",
 		"test:rpc-policy": "tsx --test workers/lib/rpc-send-policy.test.ts",
 		"test:email-mailer": "tsx --test workers/entrypoints/email-mailer.entrypoint.test.ts",
 		"test:rpc": "tsx --test workers/lib/rpc-send-policy.test.ts workers/lib/rpc-sent-mailbox.test.ts workers/lib/request-id.test.ts workers/entrypoints/email-mailer.entrypoint.test.ts",
@@ -98,7 +98,7 @@
 		"zustand": "^5.1.1"
 	},
 	"devDependencies": {
-		"@cloudflare/vite-plugin": "^1.72.4",
+		"@cloudflare/vite-plugin": "^2.2.3",
 		"@cloudflare/workers-types": "^5.20261223.1",
 		"@eslint/js": "^10.0.1",
 		"@react-router/dev": "^8.5.5",
@@ -106,6 +106,7 @@
 		"@types/node": "^26.6.12",
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
+		"cf": "^1.4.0",
 		"eslint": "^10.17.0",
 		"eslint-plugin-react-hooks": "^7.1.1",
 		"globals": "^17.15.1",

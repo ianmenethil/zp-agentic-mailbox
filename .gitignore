@@ -16,7 +16,8 @@ snapshot-*.txt
 opencode.jsonc
 skills-lock.json
 .DS_Store
-worker-configuration.d.ts
 graphify-out/
 .claude/.git-clean-warned
 .claude/.git-clean-warned
+
+.cloudflare/

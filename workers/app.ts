@@ -24,7 +24,7 @@ export { EmailMCP } from "./mcp";
 export { EmailMailerEntrypoint } from "./entrypoints/email-mailer.entrypoint";
 
 // At module scope, so the `email()` handler, which never passes through the request middleware, writes at the app's level too.
-// Invocation logs are off in wrangler.jsonc: the app writes the events itself.
+// Invocation logs are off in cloudflare.config.ts: the app writes the events itself.
 configureLogger("info");
 
 export const cloudflareContext = createContext<{
