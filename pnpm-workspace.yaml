@@ -1,9 +1,9 @@
 registries:
   default: https://registry.npmjs.org/
-  '@zp': https://cdn.zenithpayments.support/sdk/npm/
-  '@zp-worker': https://cdn.zenithpayments.support/sdk/npm/
-  '@zp-web': https://cdn.zenithpayments.support/sdk/npm/
-  '@zp-auth': https://cdn.zenithpayments.support/sdk/npm/
+  '@zp': https://cdn.zenithpayments.support/npm/
+  '@zp-worker': https://cdn.zenithpayments.support/npm/
+  '@zp-web': https://cdn.zenithpayments.support/npm/
+  '@zp-auth': https://cdn.zenithpayments.support/npm/
 catalog:
   zod: ^4.6.7
 allowBuilds:
