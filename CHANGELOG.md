@@ -2,6 +2,9 @@
 
 Notable changes, newest first. Each entry is dated by its commit.
 
+## 2027-01-02
+- 21:29: `@zp-worker/telemetry` 1.4.0: logs hide payment data by default, and match whole field names only. The other Zenith packages are on their newest releases.
+
 ## 2026-12-28
 - The Zenith packages `@zp-web/http` 1.1.0 and `@zp-worker/rpc` 1.5.0 replace the earlier releases.
 

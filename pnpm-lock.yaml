@@ -254,17 +254,17 @@ importers:
         specifier: 3.35.1
         version: 3.35.1
       '@zp-web/http':
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.2.1
+        version: 1.2.1
       '@zp-worker/app':
-        specifier: ^1.1.0
-        version: 1.1.0(@zp-web/http@1.1.0)(@zp-worker/telemetry@1.2.0(@zp-web/http@1.1.0)(hono@4.13.28))(hono-problem-details@0.12.4(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.28)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.28)(jose@6.3.1)
+        specifier: ^1.2.1
+        version: 1.2.1(@zp-web/http@1.2.1)(@zp-worker/telemetry@1.4.0(@zp-web/http@1.2.1)(hono@4.13.28))(hono-problem-details@0.12.4(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.28)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.28)(jose@6.3.1)
       '@zp-worker/rpc':
-        specifier: ^1.5.0
-        version: 1.5.0
+        specifier: ^2.0.1
+        version: 2.0.1
       '@zp-worker/telemetry':
-        specifier: ^1.2.0
-        version: 1.2.0(@zp-web/http@1.1.0)(hono@4.13.28)
+        specifier: ^1.4.0
+        version: 1.4.0(@zp-web/http@1.2.1)(hono@4.13.28)
       agents:
         specifier: ^0.38.1
         version: 0.38.1(@ai-sdk/provider@4.0.43)(@ai-sdk/react@4.0.216(react@19.3.1)(zod@4.6.7))(@babel/core@8.1.9)(@babel/runtime@8.1.8)(@modelcontextprotocol/client@2.4.0)(@modelcontextprotocol/sdk@1.32.2(@cfworker/json-schema@4.2.0)(supports-color@10.2.2)(zod@4.6.7))(@modelcontextprotocol/server@2.4.0)(ai@7.1.20(zod@4.6.7))(react@19.3.1)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(zod@4.6.7)
@@ -2092,18 +2092,18 @@ packages:
   '@workflow/serde@4.1.0':
     resolution: {integrity: sha512-pav4F2BoirECWR7Nf1TKt+2eETcBj7jj4cBefQ8VXQCA6NPkaKeLfj/zMgi+3zYV5ZIBT4GuUiphsj0/b9hPQQ==}
 
-  '@zp-web/http@1.1.0':
-    resolution: {integrity: sha512-xTRoJtaYENgZHBwz8AYK/j8iq7ZcDoVNA38FRVDrdfTVHiEmr2JYIetoHlrZc1ZMnAIXhO3rvT8E6InqmUN1DA==, tarball: https://cdn.zenithpayments.support/zp-web/http-1.1.0.tgz}
+  '@zp-web/http@1.2.1':
+    resolution: {integrity: sha512-cSOzAlQVe0qq2TLRMaC3OPXhHY3EUVdqwEL7a06WlOcCl3ql7D2gWTKV1YZ+a4Q3Yo1BrE4egxvioe0lzAN+bQ==, tarball: https://cdn.zenithpayments.support/zp-web/http-1.2.1.tgz}
     engines: {node: '>=22'}
 
-  '@zp-worker/app@1.1.0':
-    resolution: {integrity: sha512-9QIIU+lIuHll/10Bqb5tUw2kfNFCO/s1yNIz48Du8LksMyLCx3PQuSQG6+Hdau7c8/1rfvhUNTOyzFsXO2VitA==, tarball: https://cdn.zenithpayments.support/zp-worker/app-1.1.0.tgz}
+  '@zp-worker/app@1.2.1':
+    resolution: {integrity: sha512-cpcnEMMdqU0ivCV6Oh/wFh/GON+cpHfMtc+7ZCFidimqR/WhUQepW4q1EUpldVqRhdRSF8vPZjJfWSu659ykiQ==, tarball: https://cdn.zenithpayments.support/zp-worker/app-1.2.1.tgz}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
       '@hono/zod-openapi': ^1.6.3
-      '@zp-web/http': ^1.0.0
-      '@zp-worker/telemetry': ^1.1.0
+      '@zp-web/http': ^1.2.1
+      '@zp-worker/telemetry': ^1.3.1
       hono: ^4.13.7 || ^5.0.0
       hono-problem-details: ^0.10.1 || ^0.11.0 || ^0.12.0 || ^0.13.0 || ^0.14.0
       jose: ^6.2.14
@@ -2113,16 +2113,16 @@ packages:
       jose:
         optional: true
 
-  '@zp-worker/rpc@1.5.0':
-    resolution: {integrity: sha512-yFgy3lxwQ2peWyD78AXixWfh86YEIjCf0B1u68EKwXM9p9AAAi1QoylwndMe10gQYGvhkr19BC6IUflfWwbxxg==, tarball: https://cdn.zenithpayments.support/zp-worker/rpc-1.5.0.tgz}
+  '@zp-worker/rpc@2.0.1':
+    resolution: {integrity: sha512-2gRiJJmKaV6WSpwOOcz1gLN4f+YPCe9uMpDBMoMkfWyIRhrWJVXaOwJEdmSaHsrcilplA1AxY0bkMxA88rB2Ag==, tarball: https://cdn.zenithpayments.support/zp-worker/rpc-2.0.1.tgz}
     engines: {node: '>=22'}
 
-  '@zp-worker/telemetry@1.2.0':
-    resolution: {integrity: sha512-hbMYRGZnd4ySluQlcSCvyDjZeARUmYgDn3x9p+WwoVyfaHDy7s8zwDzx9J1O8WMYOmH3p3j+FgwZWo2kk1/Zxg==, tarball: https://cdn.zenithpayments.support/zp-worker/telemetry-1.2.0.tgz}
+  '@zp-worker/telemetry@1.4.0':
+    resolution: {integrity: sha512-OL8SAuG2Ermga35R4FdnzHJ+8H3kuYO8wsXMwU0no5A4agDIwl8Fxic+GWUej+HNsMmf67V/cLS7q037gHvy4A==, tarball: https://cdn.zenithpayments.support/zp-worker/telemetry-1.4.0.tgz}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
-      '@zp-web/http': ^1.0.0
+      '@zp-web/http': ^1.2.1
       hono: ^4.13.7 || ^5.0.0
 
   accepts@2.0.0:
@@ -5671,24 +5671,24 @@ snapshots:
 
   '@workflow/serde@4.1.0': {}
 
-  '@zp-web/http@1.1.0':
+  '@zp-web/http@1.2.1':
     dependencies:
       ky: 2.3.0
 
-  '@zp-worker/app@1.1.0(@zp-web/http@1.1.0)(@zp-worker/telemetry@1.2.0(@zp-web/http@1.1.0)(hono@4.13.28))(hono-problem-details@0.12.4(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.28)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.28)(jose@6.3.1)':
+  '@zp-worker/app@1.2.1(@zp-web/http@1.2.1)(@zp-worker/telemetry@1.4.0(@zp-web/http@1.2.1)(hono@4.13.28))(hono-problem-details@0.12.4(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.28)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7))(hono@4.13.28)(jose@6.3.1)':
     dependencies:
-      '@zp-web/http': 1.1.0
-      '@zp-worker/telemetry': 1.2.0(@zp-web/http@1.1.0)(hono@4.13.28)
+      '@zp-web/http': 1.2.1
+      '@zp-worker/telemetry': 1.4.0(@zp-web/http@1.2.1)(hono@4.13.28)
       hono: 4.13.28
       hono-problem-details: 0.12.4(@opentelemetry/api@1.10.0)(@standard-schema/spec@1.1.0)(hono@4.13.28)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7)
     optionalDependencies:
       jose: 6.3.1
 
-  '@zp-worker/rpc@1.5.0': {}
+  '@zp-worker/rpc@2.0.1': {}
 
-  '@zp-worker/telemetry@1.2.0(@zp-web/http@1.1.0)(hono@4.13.28)':
+  '@zp-worker/telemetry@1.4.0(@zp-web/http@1.2.1)(hono@4.13.28)':
     dependencies:
-      '@zp-web/http': 1.1.0
+      '@zp-web/http': 1.2.1
       hono: 4.13.28
       zod: 4.6.7
 
